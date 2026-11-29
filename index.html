@@ -305,6 +305,47 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 .bismillah-bn{margin-top:2px;font-size:clamp(.82rem,1.6vw,1rem);letter-spacing:.08em;color:#c9bd9d}
 @media(max-width:760px){.welcome-bismillah{margin-bottom:12px;padding-bottom:12px}}
 </style>
+<style id="history-style">
+/* ফলাফলের ইতিহাস ও ভুলের তুলনা */
+#test-results:not(.hide){justify-content:flex-start;min-height:0;padding-bottom:24px}
+.result-delta{margin:-12px 0 18px;font-weight:600;color:var(--ac)}.result-delta:empty{display:none}
+.res-sec{width:100%;margin-top:18px;padding:16px 18px;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:12px}
+.res-sec h3{margin:0 0 10px;font-size:1.15rem}
+.cmp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:.85rem}
+.cmp-legend .ok{color:var(--ac)}.cmp-legend .no{color:var(--bad)}.cmp-legend .un{color:var(--mu)}
+.cmp-text{max-height:260px;overflow:auto;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;line-height:1.95;white-space:pre-wrap;font-size:1.05rem}
+.cmp-text .ok{color:var(--ac)}.cmp-text .no{color:var(--bad);background:rgba(229,72,77,.16);border-radius:3px;text-decoration:underline}.cmp-text .un{color:var(--mu)}
+.cmp-sum{margin:10px 0 8px;color:var(--mu);font-size:.9rem}
+.cmp-words{display:flex;flex-wrap:wrap;gap:6px}
+.cmp-words span{padding:3px 12px;border-radius:999px;background:rgba(229,72,77,.12);border:1px solid var(--bad);color:var(--bad);font-weight:600}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.hs div{padding:8px 6px;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.hs span{display:block;font-size:.8rem;color:var(--mu)}.hs b{font-size:1.4rem;color:var(--ac)}
+.hbars{position:relative;display:flex;align-items:flex-end;gap:6px;height:120px;margin:22px 0 8px;padding:0 8px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.hbars span{position:relative;flex:1;min-width:0;background:var(--bd);border-radius:5px 5px 0 0}.hbars span.ok{background:var(--ac)}
+.hbars em{position:absolute;top:-1.2em;left:-4px;right:-4px;text-align:center;font-style:normal;font-size:.7rem;color:var(--mu)}
+.hline{position:absolute;left:0;right:0;border-top:1px dashed var(--bad);opacity:.7;pointer-events:none}
+.hnote{margin:0 0 10px;font-size:.8rem}
+.htw{overflow-x:auto}.htw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.htw th,.htw td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+.pg{color:var(--ac);font-weight:700}.fl{color:var(--bad);font-weight:700}
+.hclear{margin-top:12px;padding:5px 14px;font-size:.82rem}
+#hist-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.55)}
+#hist-modal.hide{display:none}
+.hist-box{width:min(680px,100%);max-height:88dvh;overflow:auto;text-align:left}
+.hist-box h2{color:var(--tx)}.hist-box h2::before{content:"📊 "}.hist-box>button{margin-top:14px}
+@media(max-width:600px){.res-sec{padding:12px}.hs b{font-size:1.15rem}.cmp-text{font-size:.98rem}}
+</style>
+<style id="names-style">
+.res-name{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px;padding:12px 16px;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:12px}
+.res-name.hide{display:none}
+.res-name label{font-weight:600}
+.res-name input{flex:1 1 200px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1rem}
+.res-name button{padding:8px 16px}.res-name .mu{flex-basis:100%;font-size:.85rem;color:var(--ac)}
+.hfilter{margin-bottom:12px}.hfilter select{padding:6px 10px;border-radius:8px;margin-left:6px}
+.hsub{margin:4px 0 10px;font-size:1rem}
+.hsum tbody tr{cursor:pointer}.hsum tbody tr:hover,.hsum tbody tr:focus{background:var(--ac2);outline:none}
+</style>
 </head><body>
 <section class="welcome-screen" id="welcome" aria-labelledby="welcome-title">
 <div class="welcome-shell">
@@ -381,14 +422,16 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 
 <section id="test" class="card hide" hidden><div class="seg" style="margin-bottom:10px"><label class="mu">সময়: <select id="tt"><option value="60">১ মিনিট</option><option value="120">২ মিনিট</option><option value="180">৩ মিনিট</option><option value="300">৫ মিনিট</option></select></label>
 <label class="mu">কঠিনতা: <select id="td"><option value="easy">সহজ</option><option value="medium">মধ্যম</option><option value="hard">কঠিন</option></select></label>
-<button id="tn">নতুন অনুচ্ছেদ</button><button id="retry-test" type="button" title="একই অনুচ্ছেদ আবার টাইপ করুন">↻ আবার টাইপ করুন</button></div>
+<button id="tn">নতুন অনুচ্ছেদ</button><button id="retry-test" type="button" title="একই অনুচ্ছেদ আবার টাইপ করুন">↻ আবার টাইপ করুন</button><button id="t-hist" type="button" title="আগের পরীক্ষার ফলাফল">📊 ইতিহাস</button></div>
 <div class="pass" id="tp"></div>
 <textarea id="ti" rows="4" placeholder="টাইপ শুরু করলে সময় চলবে…"></textarea>
 <div class="t-stats"><div class="t-stat"><span>⏳ সময় (সে.)</span><b id="tl">60</b></div><div class="t-stat"><span>⚡ গতি (WPM)</span><b id="tw">0</b></div><div class="t-stat"><span>🎯 নির্ভুলতা (%)</span><b id="ta">100</b></div><div class="t-stat err"><span>✏️ ভুল</span><b id="te">0</b></div></div>
 <div class="t-progress" aria-hidden="true"><span id="t-bar"></span></div>
 <div id="tr" class="hide" style="font-size:1.1rem"></div></section>
 <div id="time-up-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="time-up-title"><div class="time-up-box"><h2 id="time-up-title">থামুন, সময় শেষ!</h2><p>আপনার টাইপিং পরীক্ষা শেষ হয়েছে।</p><button type="button" class="on" id="show-test-results">ফলাফল দেখুন</button></div></div>
-<section id="test-results" class="hide" hidden aria-live="polite"><h2>আপনার পরীক্ষার ফলাফল</h2><p class="result-msg" id="result-msg"></p><div class="result-grid"><div>ভুল হয়েছে<strong id="result-errors">০</strong></div><div>নির্ভুলতা<strong id="result-accuracy">১০০%</strong></div><div>টাইপিং গতি<strong id="result-speed">০ WPM</strong></div><div class="result-passfail" id="result-passfail">ফলাফল</div></div><p class="result-rule">বাংলা টাইপিংয়ের সরকারি সরাসরি নিয়োগের ২৫ শব্দ/মিনিট মানদণ্ড ধরে ফলাফল দেখানো হয়েছে। পদভেদে নিয়ম আলাদা হতে পারে।</p><div class="result-actions"><button type="button" id="result-retry" class="on">আবার পরীক্ষা দিন</button><button type="button" id="result-new">নতুন অনুচ্ছেদ</button></div></section>
+<div id="hist-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="hist-title"><div class="time-up-box hist-box"><h2 id="hist-title">ফলাফলের ইতিহাস</h2><div id="hist-body"></div><button type="button" class="on" id="hist-close">বন্ধ করুন</button></div></div>
+<section id="test-results" class="hide" hidden aria-live="polite"><h2>আপনার পরীক্ষার ফলাফল</h2><p class="result-msg" id="result-msg"></p><p class="result-delta" id="res-delta"></p><div class="result-grid"><div>ভুল হয়েছে<strong id="result-errors">০</strong></div><div>নির্ভুলতা<strong id="result-accuracy">১০০%</strong></div><div>টাইপিং গতি<strong id="result-speed">০ WPM</strong></div><div class="result-passfail" id="result-passfail">ফলাফল</div></div><p class="result-rule">বাংলা টাইপিংয়ের সরকারি সরাসরি নিয়োগের ২৫ শব্দ/মিনিট মানদণ্ড ধরে ফলাফল দেখানো হয়েছে। পদভেদে নিয়ম আলাদা হতে পারে।</p><div class="res-name hide" id="res-name"><label for="stu-name">👤 শিক্ষার্থীর নাম</label><input id="stu-name" list="stu-list" maxlength="40" placeholder="নাম লিখুন (ঐচ্ছিক)" autocomplete="off"><datalist id="stu-list"></datalist><button type="button" class="on" id="stu-save">নাম সংরক্ষণ</button><span class="mu" id="stu-ok" aria-live="polite"></span></div><div class="result-actions"><button type="button" id="result-retry" class="on">আবার পরীক্ষা দিন</button><button type="button" id="result-new">নতুন অনুচ্ছেদ</button></div><div class="res-sec" id="res-compare"><h3>ভুলের তুলনা</h3><div class="cmp-legend"><span class="ok">● সঠিক</span><span class="no">● ভুল</span><span class="un">● টাইপ হয়নি</span></div><div class="cmp-text" id="cmp-text"></div><p class="cmp-sum" id="cmp-sum"></p><div class="cmp-words" id="cmp-words"></div></div>
+<div class="res-sec" id="res-history"><h3>ফলাফলের ইতিহাস</h3><div id="res-hist"></div></div></section>
 
 <section id="practice" class="card hide" hidden>
 <div class="practice-toolbar"><div><h2 style="margin:0">ডিজিটাল টাইপিং অনুশীলন</h2><div class="p-count" id="p-count"></div><p class="practice-hint">Space দিয়ে শব্দের ফাঁক রাখুন; Enter চাপলে নতুন লাইন হবে। টাইপ করা লেখা মুছে যাবে না।</p></div><div class="practice-topic-picker"><label for="practice-topic">অনুশীলনের শিরোনাম</label><select id="practice-topic"></select></div></div>
@@ -433,7 +476,7 @@ function resetAnsiPhysicalInput(){ansiPhysicalKeys=[];ansiPhysicalActive=false;a
 function rememberAnsiPhysicalKey(e){if(lay!='ansi'||e.target!==$('#li')||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||isSpaceKey(e))return;if(e.key=='Backspace'){if(ansiPhysicalActive){ansiPhysicalKeys.pop();ansiPhysicalText=ansiPhysicalKeys.reduce((v,k)=>bijoyText(v,k),'')}return}const key=physicalBijoyKey(e);if(key&&M[key]){if(!ansiPhysicalActive){if($('#li').value){resetAnsiPhysicalInput();return}ansiPhysicalActive=true}ansiPhysicalKeys.push(key);ansiPhysicalText=ansiPhysicalKeys.reduce((v,k)=>bijoyText(v,k),'')}else if(e.key.length==1||['ArrowLeft','ArrowRight','Home','End','Delete'].includes(e.key))resetAnsiPhysicalInput()}
 document.addEventListener('keydown',rememberAnsiPhysicalKey,true);
 function learnTypedText(text){if(lay!='ansi')return text;const values=[];if(ansiPhysicalActive){const expectedKeys=seqOf(cur);if(expectedKeys.length===ansiPhysicalKeys.length&&expectedKeys.every((key,index)=>key===ansiPhysicalKeys[index]))return normalizeTypedBangla(cur);values.push(normalizeTypedBangla(ansiPhysicalText))}values.push(normalizeTypedBangla(typedText(text)));const target=normalizeTypedBangla(cur);if(values.some(v=>v===target))return target;const partials=values.filter(v=>isCorrectPartial(v,target));if(partials.length)return partials.sort((a,b)=>[...b].length-[...a].length)[0];return values[values.length-1]||''}
-[ 'li','gi','ti','wri','cri','sri','spi'].forEach(i=>$('#'+i).addEventListener('keydown',e=>bijoy(e.target,e)));
+[ 'li','gi','ti','wri','cri','sri','spi','stu-name'].forEach(i=>$('#'+i).addEventListener('keydown',e=>bijoy(e.target,e)));
 // UI
 function note(){$('#note').textContent=lay=='ansi'?'Bijoy Classic নির্বাচন করুন; Sutonny MJ ইনস্টল রাখুন; সঠিক অক্ষর টাইপের পর Space চাপুন।':'Unicode মোডের ফন্ট: Hind Siliguri · Noto Sans Bengali · Nikosh/Nishosh · Kalpurush · Arial Unicode MS'}
 $('#lay').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lay=l;if(l=='ansi'&&!['sutonny','tonny'].includes($('#font-select').value))$('#font-select').value='sutonny';[...$('#lay').children].forEach(b=>b.classList.toggle('on',b.dataset.l==l));note();applyFont();updateAnsiConverterWarning();pick(cur);['li','gi','ti','wri','cri','sri','spi'].forEach(id=>$('#'+id).value='');np()};
@@ -503,6 +546,59 @@ practiceTopicSelect.onchange=()=>{practiceIndex=Number(practiceTopicSelect.value
 $('#practice-input').oninput=e=>{prepareFieldInput(e.target);resizePracticeInput();if(!practiceStart&&e.target.value){practiceStart=Date.now();practiceClock=setInterval(updatePracticeStats,500)}const typedLines=typedPracticeLines();practiceLineIndex=Math.min(typedLines.length-1,PRACTICE_TOPICS[practiceIndex].lines.length);practiceText=typedLines[practiceLineIndex]||'';renderPractice()};
 $('#practice-reset').onclick=()=>{resetPractice();$('#practice-input').focus()};$('#practice-next-topic').onclick=()=>{practiceTopicSelect.value=String((practiceIndex+1)%PRACTICE_TOPICS.length);practiceIndex=Number(practiceTopicSelect.value);resetPractice();$('#practice-input').focus()};
 $('#practice-prev-topic').onclick=()=>{practiceIndex=(practiceIndex-1+PRACTICE_TOPICS.length)%PRACTICE_TOPICS.length;practiceTopicSelect.value=String(practiceIndex);resetPractice();$('#practice-input').focus()};renderPractice();
+// result history + error comparison
+const HKEY='btm_test_hist';
+function histGet(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
+function saveTest(speed,pass){if(tSaved||!t0)return tPrev;tSaved=1;const h=histGet(),ts=Date.now();tPrev=h[h.length-1]||null;tCurTs=ts;
+ h.push({ts:ts,name:'',wpm:speed,acc:+$('#ta').textContent||0,err:+$('#te').textContent||0,pass:pass,sec:tl,lvl:$('#td').selectedOptions[0].textContent,lay:lay=='ansi'?'ANSI':'বিজয়/Unicode'});
+ try{localStorage.setItem(HKEY,JSON.stringify(h.slice(-200)))}catch(e){}return tPrev}
+function buildCompare(){const box=$('#cmp-text'),wl=$('#cmp-words'),sum=$('#cmp-sum');
+ if(!tLast||!tLast.cls.some(Boolean)){box.textContent='তুলনা করার মতো লেখা টাইপ করা হয়নি।';sum.textContent='';wl.innerHTML='';return}
+ const {cls,target}=tLast,esc=c=>c==='<'?'&lt;':c==='&'?'&amp;':c;let html='',word=[],bad=0,typed=0,st={ok:0,no:0,un:0},wrong=[];
+ const flush=()=>{if(!word.length)return;const w=word.join('');if(bad){st.no++;if(wrong.indexOf(w)<0)wrong.push(w)}else if(typed===word.length)st.ok++;else st.un++;word=[];bad=0;typed=0};
+ target.forEach((c,i)=>{const k=cls[i];html+='<span class="'+(k||'un')+'">'+esc(c)+'</span>';if(/\s/.test(c)){flush()}else{word.push(c);if(k==='no')bad=1;if(k==='ok')typed++}});flush();
+ box.innerHTML=html;
+ sum.textContent='শব্দ: '+st.ok+' টি সঠিক · '+st.no+' টি ভুল · '+st.un+' টি টাইপ হয়নি';
+ wl.innerHTML='';wrong.slice(0,40).forEach(w=>{const sp=document.createElement('span');sp.textContent=w;wl.appendChild(sp)});
+ if(wrong.length){const first=box.querySelector('.no');if(first)box.scrollTop=Math.max(0,first.offsetTop-40)}}
+let hFilter='';
+function hesc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function lastName(){try{return localStorage.getItem('btm_student')||''}catch(e){return''}}
+function reHist(){renderHist('#res-hist');renderHist('#hist-body')}
+function renderNames(){const dl=$('#stu-list');if(!dl)return;dl.innerHTML='';[...new Set(histGet().map(x=>x.name).filter(Boolean))].forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o)})}
+function stuInit(){renderNames();const cur=histGet().find(x=>x.ts===tCurTs),inp=$('#stu-name');inp.value=(cur&&cur.name)||lastName();$('#stu-ok').textContent=cur&&cur.name?'✓ '+cur.name+' নামে সংরক্ষিত':'';$('#res-name').classList.toggle('hide',!cur)}
+function stuSave(){const inp=$('#stu-name'),n=inp.value.replace(/\s+/g,' ').trim().slice(0,40),ok=$('#stu-ok');if(!n){ok.textContent='আগে নাম লিখুন';return}
+ const h=histGet(),e=h.find(x=>x.ts===tCurTs);if(!e){ok.textContent='এই পরীক্ষার ফলাফল জমা হয়নি';return}
+ e.name=n;try{localStorage.setItem(HKEY,JSON.stringify(h));localStorage.setItem('btm_student',n)}catch(err){}
+ inp.value=n;ok.textContent='✓ '+n+' নামে সংরক্ষিত হয়েছে';renderNames();reHist()}
+function renderHist(sel){const el=$(sel),all=histGet();
+ if(!all.length){el.innerHTML='<p class="mu">এখনো কোনো ফলাফল জমা হয়নি। একটি পরীক্ষা দিলেই এখানে দেখা যাবে।</p>';return}
+ const key=x=>x.name||'',names=[...new Set(all.map(key))],hasNamed=names.some(Boolean),fv=hFilter==='__none'?'':hFilter;
+ if(hFilter&&names.indexOf(fv)<0)hFilter='';
+ const h=hFilter===''?all:all.filter(x=>key(x)===(hFilter==='__none'?'':hFilter)),id=sel.slice(1);
+ const best=Math.max(...h.map(x=>x.wpm)),l10=h.slice(-10),avg=Math.round(l10.reduce((a,x)=>a+x.wpm,0)/l10.length),bars=h.slice(-12),mx=Math.max(25,...bars.map(x=>x.wpm));
+ const fmt=ts=>{const d=new Date(ts);try{return d.toLocaleDateString('bn-BD',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleString()}};
+ let out='';
+ if(hasNamed){out+='<div class="hfilter"><label>শিক্ষার্থী: <select id="'+id+'-f"><option value="">সবাই</option>'+names.filter(Boolean).map(n=>'<option value="'+hesc(n)+'"'+(hFilter===n?' selected':'')+'>'+hesc(n)+'</option>').join('')+(names.indexOf('')>=0?'<option value="__none"'+(hFilter==='__none'?' selected':'')+'>নামহীন</option>':'')+'</select></label></div>'}
+ if(hasNamed&&hFilter===''){const g={};all.forEach(x=>{(g[key(x)]=g[key(x)]||[]).push(x)});
+  const rows=Object.keys(g).map(n=>{const a=g[n];return{n,c:a.length,b:Math.max(...a.map(x=>x.wpm)),av:Math.round(a.reduce((t,x)=>t+x.wpm,0)/a.length),ac:Math.round(a.reduce((t,x)=>t+x.acc,0)/a.length),l:a[a.length-1]}}).sort((p,q)=>q.b-p.b);
+  out+='<h4 class="hsub">নাম অনুযায়ী মার্ক</h4><div class="htw"><table class="hsum"><thead><tr><th>নাম</th><th>পরীক্ষা</th><th>সেরা গতি</th><th>গড় গতি</th><th>গড় নির্ভুলতা</th><th>সর্বশেষ</th></tr></thead><tbody>'
+  +rows.map(r=>'<tr data-f="'+hesc(r.n===''?'__none':r.n)+'" tabindex="0"><td><b>'+(r.n?hesc(r.n):'নামহীন')+'</b></td><td>'+r.c+'</td><td>'+r.b+' WPM</td><td>'+r.av+' WPM</td><td>'+r.ac+'%</td><td class="'+(r.l.pass?'pg':'fl')+'">'+r.l.wpm+' WPM · '+(r.l.pass?'পাস':'ফেল')+'</td></tr>').join('')+'</tbody></table></div><p class="mu hnote">কোনো নামে ক্লিক করলে শুধু তার ফলাফল দেখাবে।</p>'}
+ out+=(hFilter!==''?'<h4 class="hsub">'+(hFilter==='__none'?'নামহীন':hesc(hFilter))+'-এর ফলাফল</h4>':'<h4 class="hsub">সাম্প্রতিক ফলাফল</h4>')
+ +'<div class="hs"><div><span>মোট পরীক্ষা</span><b>'+h.length+'</b></div><div><span>সেরা গতি (WPM)</span><b>'+best+'</b></div><div><span>গড় (শেষ '+l10.length+'টি)</span><b>'+avg+'</b></div></div>'
+ +'<div class="hbars" role="img" aria-label="শেষ পরীক্ষাগুলোর গতির চার্ট"><i class="hline" style="bottom:'+(25/mx*100)+'%"></i>'+bars.map(x=>'<span class="'+(x.pass?'ok':'')+'" style="height:'+Math.max(4,x.wpm/mx*100)+'%" title="'+hesc(x.name||'নামহীন')+': '+x.wpm+' WPM"><em>'+x.wpm+'</em></span>').join('')+'</div>'
+ +'<p class="mu hnote">ড্যাশ রেখাটি ২৫ WPM মানদণ্ড। সবুজ স্তম্ভ মানে পাস।</p>'
+ +'<div class="htw"><table><thead><tr><th>সময়</th><th>নাম</th><th>গতি</th><th>নির্ভুলতা</th><th>ভুল</th><th>মোড / স্তর</th><th>ফলাফল</th></tr></thead><tbody>'
+ +l10.slice().reverse().map(x=>'<tr><td>'+fmt(x.ts)+'</td><td>'+(x.name?hesc(x.name):'<span class="mu">নামহীন</span>')+'</td><td>'+x.wpm+'</td><td>'+x.acc+'%</td><td>'+x.err+'</td><td>'+Math.round(x.sec/60)+' মি · '+hesc(x.lvl)+' · '+hesc(x.lay)+'</td><td class="'+(x.pass?'pg':'fl')+'">'+(x.pass?'পাস':'ফেল')+'</td></tr>').join('')
+ +'</tbody></table></div><button type="button" class="hclear" id="'+id+'-clear">সব ইতিহাস মুছুন</button>';
+ el.innerHTML=out;
+ const f=$('#'+id+'-f');if(f)f.onchange=()=>{hFilter=f.value;reHist()};
+ el.querySelectorAll('tr[data-f]').forEach(tr=>{const go=()=>{hFilter=tr.dataset.f;reHist()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+ $('#'+id+'-clear').onclick=()=>{if(confirm('সব শিক্ষার্থীর ফলাফলের ইতিহাস মুছে ফেলবেন?')){try{localStorage.removeItem(HKEY)}catch(e){}hFilter='';renderNames();reHist()}}}
+$('#stu-save').onclick=stuSave;$('#stu-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stuSave()}});
+$('#t-hist').onclick=()=>{renderHist('#hist-body');$('#hist-modal').classList.remove('hide');$('#hist-close').focus()};
+$('#hist-close').onclick=()=>$('#hist-modal').classList.add('hide');
+$('#hist-modal').onclick=e=>{if(e.target.id==='hist-modal')$('#hist-modal').classList.add('hide')};
 // learn
 let cur='অ',letterSection='a';$('#lg').innerHTML=L.map(c=>`<button>${c}</button>`).join('');
 const R=['`1234567890-=','qwertyuiop[]',"asdfghjkl;'"+String.fromCharCode(92),'zxcvbnm,./'],FM=[['LP','LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP']];
@@ -683,8 +779,8 @@ PASSAGES.hard.push('বিশ্বসাহিত্যের বিশাল �
 PASSAGES.easy.push('ভ্রমণ মানুষের মনকে সতেজ রাখে এবং জ্ঞানের পরিধি বৃদ্ধি করে। আমাদের এই ছোট্ট দেশটিতে দেখার মতো অনেক সুন্দর জায়গা রয়েছে। ছুটির দিনে পরিবার বা বন্ধুদের সাথে কোথাও ঘুরতে গেলে মনের সব ক্লান্তি দূর হয়ে যায়। বিশ্বের দীর্ঘতম সমুদ্রসৈকত কক্সবাজার আমাদের দেশেই অবস্থিত। নীল জলরাশি আর বিশাল ঢেউয়ের গর্জন যেকোনো মানুষকে মুগ্ধ করে। সৈকতে দাঁড়িয়ে সূর্যোদয় ও সূর্যাস্ত দেখার আনন্দ ভাষায় প্রকাশ করা যায় না। পাহাড় ও ঝরনা দেখতে চাইলে বান্দরবান, রাঙামাটি ও খাগড়াছড়ির তুলনা নেই। মেঘের দেশ সাজেক ভ্যালিতে গেলে মনে হয় যেন হাত বাড়ালেই মেঘ ছোঁয়া যাবে। এছাড়া সিলেটের চা বাগান, জাফলং এবং রাতারগুল জলারবন প্রকৃতির এক অপরূপ সৃষ্টি। সবুজ চা পাতার গন্ধে চারপাশ ভরে থাকে। নৌকায় চড়ে রাতারগুলের পানির ওপর দিয়ে ভেসে বেড়াতে দারুণ লাগে। শীতকালে অতিথি পাখির কলকাকলিতে জাহাঙ্গীরনগর বিশ্ববিদ্যালয় ও হাওর অঞ্চল মুখরিত হয়ে ওঠে। প্রাকৃতিক সৌন্দর্যের পাশাপাশি আমাদের দেশে অনেক ঐতিহাসিক নিদর্শনও রয়েছে। ময়মনসিংহের মুক্তাগাছা জমিদার বাড়ি, বগুড়ার মহাস্থানগড়, নওগাঁর পাহাড়পুর বৌদ্ধবিহার এবং বাগেরহাটের ষাটগম্বুজ মসজিদ আমাদের গৌরবময় ইতিহাসের সাক্ষ্য বহন করে। এই প্রাচীন স্থাপত্যগুলো দেখলে অতীতের শিল্পকলা ও সংস্কৃতি সম্পর্কে অনেক কিছু জানা যায়। ভ্রমণের সময় আমাদের উচিত পরিবেশ পরিষ্কার-পরিচ্ছন্ন রাখা এবং যেখানে-সেখানে ময়লা না ফেলা।');
 PASSAGES.medium.push('বর্তমান বিশ্বায়নের যুগে বাংলাদেশের অর্থনীতিতে এক নীরব বিপ্লব সাধিত হয়েছে। প্রথাগত ব্যবসা-বাণিজ্যের পাশাপাশি অনলাইনভিত্তিক ই-কমার্স এবং ফ্রিল্যান্সিং খাত তরুণ প্রজন্মের কর্মসংস্থানের প্রধান মাধ্যম হয়ে উঠেছে। ঘরে বসেই ইন্টারনেট ব্যবহার করে দেশের লক্ষ লক্ষ তরুণ-তরুণী বৈদেশিক মুদ্রা অর্জন করছেন। তথ্যপ্রযুক্তি খাতের এই অভাবনীয় প্রবৃদ্ধি দেশের মোট দেশজ উৎপাদনে (জিডিপি) গুরুত্বপূর্ণ অবদান রাখছে। ক্যাশলেস বা নগদবিহীন লেনদেন ব্যবস্থা চালু হওয়ার ফলে আর্থিক খাতে গতিশীলতা এসেছে। মোবাইল ব্যাংকিং, ইন্টারনেট ব্যাংকিং এবং কিউআর (QR) কোড স্ক্যান করে মুহূর্তের মধ্যেই টাকা পাঠানো ও বিল পরিশোধ করা যাচ্ছে। ক্ষুদ্র ও মাঝারি উদ্যোক্তারা (এসএমই) সামাজিক যোগাযোগমাধ্যম এবং নিজস্ব ওয়েবসাইটের মাধ্যমে সারা দেশে পণ্য পৌঁছে দিচ্ছেন। কুরিয়ার সার্ভিস ও লজিস্টিকস খাতের উন্নতির ফলে গ্রাম থেকে শহরের যেকোনো প্রান্তে ৪৮ থেকে ৭২ ঘণ্টার মধ্যে পণ্য ডেলিভারি দেওয়া সম্ভব হচ্ছে। পরিসংখ্যান অনুযায়ী, দেশের ই-কমার্স বাজার প্রতি বছর প্রায় ২৫% থেকে ৩০% হারে বৃদ্ধি পাচ্ছে। তবে এই খাতের টেকসই উন্নয়নের জন্য গ্রাহকদের আস্থা অর্জন করা সবচেয়ে জরুরি। পণ্যের গুণগত মান বজায় রাখা, সঠিক সময়ে ডেলিভারি দেওয়া এবং ডিজিটাল প্রতারণা রোধে কঠোর নজরদারি প্রয়োজন। সরকারি-বেসরকারি যৌথ উদ্যোগে প্রশিক্ষণ ও সহজ শর্তে ঋণের ব্যবস্থা করা গেলে তরুণ উদ্যোক্তারা দেশের অর্থনীতিকে আরও শক্তিশালী করতে পারবেন।');
 PASSAGES.hard.push('গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান রাষ্ট্র পরিচালনার সর্বোচ্চ আইন ও পবিত্র দলিল। ১৯৭২ সালের ৪ঠা নভেম্বর গণপরিষদে গৃহীত এবং ১৬ই ডিসেম্বর থেকে কার্যকর হওয়া এই সংবিধানে জনগণের মৌলিক অধিকার, রাষ্ট্রীয় মূলনীতি এবং শাসনতান্ত্রিক কাঠামোর সুস্পষ্ট রূপরেখা বর্ণিত হয়েছে। সংবিধানের ২৭ নম্বর অনুচ্ছেদে স্পষ্টভাবে উল্লেখ করা হয়েছে, "সকল নাগরিক আইনের দৃষ্টিতে সমান এবং আইনের সমান আশ্রয় লাভের অধিকারী।" আইনের শাসন প্রতিষ্ঠা ও ন্যায়বিচার নিশ্চিতকরণ একটি গণতান্ত্রিক রাষ্ট্রের অন্যতম প্রধান স্তম্ভ। বিচার বিভাগের স্বাধীনতা ও নিরপেক্ষতা অক্ষুণ্ণ রাখার লক্ষ্যে নির্বাহী বিভাগ থেকে বিচার বিভাগকে পৃথকীকরণ করা হয়েছে। তবে মামলার দীর্ঘসূত্রিতা, সাক্ষ্য-প্রমাণের অভাব এবং বিচারপ্রার্থীদের অজ্ঞতার কারণে অনেক সময় ন্যায়বিচার প্রাপ্তিতে প্রতিবন্ধকতা সৃষ্টি হয়। ডিজিটাল সাক্ষ্য আইন প্রণয়ন এবং ই-জুডিশিয়ারি প্রকল্প বাস্তবায়নের মাধ্যমে বিচারিক কার্যক্রমে স্বচ্ছতা ও গতিশীলতা আনার প্রচেষ্টা অব্যাহত রয়েছে। আইনজ্ঞদের মতে, "বিলম্বিত বিচার মানেই বিচারের নামে অবিচার; তাই নির্ধারিত সময়সীমার মধ্যে মামলা নিষ্পত্তি করা অপরিহার্য।" অন্যদিকে, কেবল কঠোর আইন প্রণয়ন করেই সমাজ থেকে দুর্নীতি, অনিয়ম ও অসহিষ্ণুতা নির্মূল করা সম্ভব নয়। এর জন্য প্রয়োজন পারিবারিক মূল্যবোধের চর্চা, নৈতিক শিক্ষা এবং বিবেকবোধের জাগরণ। রাষ্ট্রের প্রতিটি নাগরিক যখন নিজ নিজ অবস্থান থেকে সততা, নিষ্ঠা ও কর্তব্যপরায়ণতার সাথে দায়িত্ব পালন করবেন, তখনই কেবল একটি বৈষম্যহীন, কল্যাণমুখী ও সমৃদ্ধশালী সমাজ বিনির্মাণ সম্ভব হবে।');
-let tgt='',t0=0,tl=0,ti=null,done=0;
-function resetTest(focus){$('#ti').value='';$('#ti').disabled=false;clearInterval(ti);ti=null;t0=0;done=0;$('#tr').classList.add('hide');$('#time-up-modal').classList.add('hide');$('#test-results').classList.add('hide');$('#test-results').hidden=true;$('#test').hidden=false;$('#test').classList.remove('hide');tl=+$('#tt').value;$('#tl').textContent=tl;tbar(tl);$('#tw').textContent=0;$('#ta').textContent=100;$('#te').textContent=0;rend('');if(focus)$('#ti').focus()}
+let tgt='',t0=0,tl=0,ti=null,done=0,tLast=null,tSaved=0,tPrev=null,tCurTs=null;
+function resetTest(focus){$('#ti').value='';$('#ti').disabled=false;clearInterval(ti);ti=null;t0=0;done=0;tSaved=0;tCurTs=null;$('#tr').classList.add('hide');$('#time-up-modal').classList.add('hide');$('#test-results').classList.add('hide');$('#test-results').hidden=true;$('#test').hidden=false;$('#test').classList.remove('hide');tl=+$('#tt').value;$('#tl').textContent=tl;tbar(tl);$('#tw').textContent=0;$('#ta').textContent=100;$('#te').textContent=0;rend('');if(focus)$('#ti').focus()}
 function tbar(r){const bar=$('#t-bar');if(!bar)return;const total=+$('#tt').value||1;bar.style.width=Math.max(0,Math.min(1,r/total))*100+'%';bar.classList.toggle('low',r<=10&&r>0)}
 function np(){const passages=PASSAGES[$('#td').value];tgt=normalizeTypedBangla(passages[Math.random()*passages.length|0].normalize('NFC'));resetTest(false)}
 function rend(v){
@@ -702,7 +798,7 @@ function rend(v){
  if(n&&input[n-1]===' '&&end<m&&target[end-1]!==' '){while(end<m&&target[end]!==' ')end++;if(end<m)end++}
  const classes=Array(m).fill('');let i=n,j=end,correct=0,extras=0;
  while(i>0||j>0){const here=get(i,j);if(i>0&&j>0&&input[i-1]===target[j-1]&&here===get(i-1,j-1)){classes[j-1]='ok';correct++;i--;j--;continue}if(i>0&&j>0&&here===get(i-1,j-1)+1){classes[j-1]='no';i--;j--;continue}if(j>0&&here===get(i,j-1)+1){classes[j-1]='no';j--;continue}if(i>0){i--;extras++}else if(j>0){classes[j-1]='no';j--}}
- const compared=classes.filter(Boolean).length+extras;if(end<m&&!classes[end])classes[end]='cur';
+ tLast={cls:classes.slice(),target};const compared=classes.filter(Boolean).length+extras;if(end<m&&!classes[end])classes[end]='cur';
  const pb=$('#tp');pb.innerHTML=target.map((c,index)=>classes[index]?`<span class="${classes[index]}">${c}</span>`:c).join('');
  const cu=pb.querySelector('.cur');if(cu&&n>0){if(cu.offsetTop+cu.offsetHeight>pb.scrollTop+pb.clientHeight-30||cu.offsetTop<pb.scrollTop)pb.scrollTop=Math.max(0,cu.offsetTop-pb.clientHeight/3)}else if(!n)pb.scrollTop=0;
  return{correct,compared}
@@ -712,7 +808,10 @@ $('#ti').oninput=e=>{if(!canConvertAnsi())return;prepareFieldInput(e.target);con
  const aligned=rend(v),ok=aligned.correct;const m=Math.max((Date.now()-t0)/60000,.01);
  $('#tw').textContent=Math.round(ok/5/m);$('#ta').textContent=v.length?Math.round(ok/Math.max(v.length,aligned.compared)*100):100;$('#te').textContent=Math.max(aligned.compared-ok,0);if(v.length>=tgt.length)fin('complete')};
 function fin(reason='complete'){if(done)return;done=1;clearInterval(ti);$('#ti').disabled=true;if(reason==='time'){$('#time-up-modal').classList.remove('hide');$('#show-test-results').focus()}else showTestResults()}
-function showTestResults(){const speed=Number($('#tw').textContent)||0,pass=speed>=25;$('#result-errors').textContent=$('#te').textContent;$('#result-accuracy').textContent=$('#ta').textContent+'%';$('#result-speed').textContent=speed+' WPM';const verdict=$('#result-passfail');verdict.textContent=pass?'পাস':'ফেল';verdict.classList.toggle('fail',!pass);$('#result-msg').textContent=pass?'🎉 অভিনন্দন! আপনি ২৫ WPM মানদণ্ড পূরণ করেছেন।':'আরও '+(25-speed)+' WPM বাড়াতে পারলে ২৫ WPM মানদণ্ডে পৌঁছাবেন — অনুশীলন চালিয়ে যান!';$('#time-up-modal').classList.add('hide');$('#test').classList.add('hide');$('#test').hidden=true;$('#test-results').hidden=false;$('#test-results').classList.remove('hide');window.scrollTo(0,0)}
+function showTestResults(){const speed=Number($('#tw').textContent)||0,pass=speed>=25;
+ const prev=saveTest(speed,pass);buildCompare();renderHist('#res-hist');stuInit();const dl=$('#res-delta');
+ if(prev){const d=speed-prev.wpm;dl.textContent=d>0?'আগের পরীক্ষার চেয়ে '+d+' WPM বেশি 📈':d<0?'আগের পরীক্ষার চেয়ে '+(-d)+' WPM কম — আবার চেষ্টা করুন':'আগের পরীক্ষার সমান গতি'}else dl.textContent='';
+ $('#result-errors').textContent=$('#te').textContent;$('#result-accuracy').textContent=$('#ta').textContent+'%';$('#result-speed').textContent=speed+' WPM';const verdict=$('#result-passfail');verdict.textContent=pass?'পাস':'ফেল';verdict.classList.toggle('fail',!pass);$('#result-msg').textContent=pass?'🎉 অভিনন্দন! আপনি ২৫ WPM মানদণ্ড পূরণ করেছেন।':'আরও '+(25-speed)+' WPM বাড়াতে পারলে ২৫ WPM মানদণ্ডে পৌঁছাবেন — অনুশীলন চালিয়ে যান!';$('#time-up-modal').classList.add('hide');$('#test').classList.add('hide');$('#test').hidden=true;$('#test-results').hidden=false;$('#test-results').classList.remove('hide');window.scrollTo(0,0)}
 $('#show-test-results').onclick=showTestResults;$('#result-retry').onclick=()=>resetTest(true);$('#result-new').onclick=np;
 [K,PH].forEach(o=>{for(const k in o){o[k.normalize('NFC')]=o[k];o[k.normalize('NFD')]=o[k]}});
 let CL=L;
