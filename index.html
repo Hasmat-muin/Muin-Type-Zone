@@ -3,21 +3,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muin Type Zone</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){const theme=localStorage.getItem('muin-theme');if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme})();</script>
 <style>#app [hidden]{display:none!important}
 :root{--bg:#f6f7fb;--card:#fff;--tx:#1d2330;--mu:#6b7280;--ac:#0e9f6e;--ac2:#e0f5ec;--bd:#e3e6ee;--bad:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#eceff6;--mu:#98a1b3;--ac:#34d399;--ac2:#173a2f;--bd:#2a3146;--bad:#ff6b6f}}
+:root[data-theme="dark"]{--bg:#071c19;--card:#0d2925;--tx:#e9f5f0;--mu:#a8beb7;--ac:#49d9ae;--ac2:#153e35;--bd:#28574e;--bad:#ff777d;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font-family:'Hind Siliguri','Noto Sans Bengali','Kalpurush',sans-serif;line-height:1.5}
 .w{max-width:1100px;margin:0 auto;padding:16px}
 h1{font-size:1.5rem;margin:0}
-.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}.top-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.font-control{display:flex;align-items:center;gap:4px}.font-control select{height:34px;padding:4px 7px;border:1px solid #8b8b8b;border-radius:3px;background:#fff;color:#222;font:13px Arial,sans-serif}.font-control #font-select{width:150px}.font-control #font-size-select{width:58px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}.top-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.download-icon{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:5px}.welcome-button .download-icon{width:26px;height:26px;vertical-align:-7px}.pc-software-button{padding:7px 11px;font-size:.9rem}.top-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.theme-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;font-size:.88rem}.theme-toggle span:first-child{font-size:1.05rem;line-height:1}.font-control{display:flex;align-items:center;gap:4px}.font-control select{height:34px;padding:4px 7px;border:1px solid #8b8b8b;border-radius:3px;background:#fff;color:#222;font:13px Arial,sans-serif}.font-control #font-select{width:150px}.font-control #font-size-select{width:58px}
+:root[data-theme="dark"] .font-control select{background:var(--card);color:var(--tx);border-color:var(--bd)}
 .tabs,.seg{display:flex;gap:6px;flex-wrap:wrap}
 button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer}
 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .grid button{font-size:1.6rem;padding:10px 0;font-weight:600}
-.grid button:hover{background:var(--ac2)}
+.grid button:hover{background:var(--ac2)}.grid button.current{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 22%,transparent),0 4px 14px color-mix(in srgb,var(--ac) 28%,transparent)}
 .big{font-size:5rem;text-align:center;font-weight:700;color:var(--ac)}
 .letter-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
 .decomp{color:var(--mu);font-size:clamp(1rem,2.4vw,1.35rem);font-weight:600}
@@ -32,27 +35,30 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 .b::after{content:"";position:absolute;bottom:-9px;left:50%;border:6px solid transparent;border-bottom-color:inherit;border-top:0;transform:translateX(-50%)}
 .pop{animation:p .25s forwards}@keyframes p{to{transform:scale(1.7);opacity:0}}
 .kr{display:flex;justify-content:center;gap:4px;margin:4px 0}.k{font-style:normal;flex:1 1 0;min-width:0;max-width:46px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-size:.95rem;border-bottom-width:4px;transition:.15s}.k.sp{max-width:320px;flex:1 1 0}.k.LP,.k.RP{border-bottom-color:#f59e0b}.k.LR,.k.RR{border-bottom-color:#3b82f6}.k.LM,.k.RM{border-bottom-color:#10b981}.k.LI,.k.RI{border-bottom-color:#ec4899}.k.hl{background:var(--ac);color:#fff;transform:scale(1.15);font-weight:700}#fg{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:12px;height:90px}.fn{width:44px;text-align:center;font-size:.7rem;color:var(--mu)}.fn+.fn.g{margin-left:28px}.fn b{display:block;margin:0 auto 2px;width:26px;border-radius:13px 13px 6px 6px;background:var(--bd);transition:.15s}.fn.hl b{background:var(--ac)}.fn.s b{background:#f59e0b}.lw{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}#learn #li{display:block;width:min(100%,900px);margin-inline:auto}#lL{max-height:600px;overflow:auto;padding-right:4px}.lw .grid{grid-template-columns:repeat(5,1fr);gap:6px}.lw .grid button{font-size:1.2rem;padding:6px 0}.lw .big{font-size:3.4rem;line-height:1.2}.lw #ld{margin-top:0!important}.lw .k{height:38px}.lw #fg{height:80px;margin-top:8px}
-.welcome-screen{min-height:100vh;padding:28px;display:grid;place-items:center;overflow-x:hidden;background:radial-gradient(ellipse at 82% 18%,rgba(201,165,94,.16),transparent 30%),radial-gradient(ellipse at 10% 85%,rgba(27,103,77,.36),transparent 36%),#0c211d;color:#f8f4e9}
+.welcome-screen{min-height:100vh;padding:28px;display:grid;place-items:center;overflow-x:hidden;background:radial-gradient(ellipse at 78% 48%,rgba(38,150,119,.18),transparent 36%),radial-gradient(ellipse at 82% 18%,rgba(201,165,94,.15),transparent 30%),radial-gradient(ellipse at 10% 85%,rgba(27,103,77,.36),transparent 36%),#0b211c;color:#f8f4e9}
 .welcome-shell{width:min(1120px,100%);min-height:min(720px,calc(100vh - 56px));border:1px solid rgba(224,202,157,.25);border-radius:26px;padding:26px 34px 34px;display:flex;flex-direction:column;background:linear-gradient(140deg,rgba(255,255,255,.035),transparent 55%);box-shadow:0 28px 90px rgba(0,0,0,.24)}
 .welcome-nav{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:#d6c9a9;animation:welcome-rise .7s .12s both}
 .welcome-brand{display:flex;align-items:center;gap:10px;font-weight:600}.welcome-brand-mark{width:34px;height:34px;border:1px solid #c9a55e;border-radius:50%;display:grid;place-items:center;color:#e0c58f;font-size:1rem}
-.welcome-kicker{display:flex;align-items:center;gap:10px;color:#d2b778;font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;animation:welcome-rise .7s .28s both}.welcome-kicker:before{content:"";width:32px;height:1px;background:#c9a55e}
+.welcome-kicker{display:inline-flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid rgba(210,183,120,.45);border-radius:999px;background:rgba(255,255,255,.035);color:#e0c58f;font-size:.76rem;letter-spacing:.08em;text-transform:none;box-shadow:0 0 18px rgba(210,183,120,.08);animation:welcome-rise .7s .28s both}.welcome-kicker:before{content:"✦";width:auto;height:auto;background:none;color:#f0d99c;font-size:.9rem}
 .welcome-hero{flex:1;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:48px;padding:44px 4px 24px}
 .welcome-copy{position:relative;z-index:1}.welcome-copy h1{max-width:620px;margin:20px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3.2rem,7.3vw,6.6rem);font-weight:400;line-height:.98;letter-spacing:-.055em;color:#fbf8f0;animation:welcome-rise .8s .4s both}
 .welcome-copy h1 span{display:block;color:#d9bd7d;font-style:italic;font-size:.82em;letter-spacing:-.04em}
 .welcome-bangla{margin:24px 0 0;color:#e9e3d6;font-size:1.2rem;letter-spacing:.02em;animation:welcome-rise .7s .56s both}
 .welcome-description{max-width:390px;margin:6px 0 28px;color:#aebdb4;font-size:.98rem;animation:welcome-rise .7s .68s both}
-.welcome-button{display:inline-flex;align-items:center;gap:16px;border:1px solid #d2b778;border-radius:4px;padding:12px 18px;background:#d2b778;color:#14251e;font-weight:700;letter-spacing:.025em;transition:background .2s,transform .2s;animation:welcome-rise .7s .82s both}
+.welcome-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;animation:welcome-rise .7s .82s both}
+.welcome-button{display:inline-flex;align-items:center;gap:12px;border:1px solid #d2b778;border-radius:5px;padding:12px 18px;background:#d2b778;color:#14251e;font-weight:700;letter-spacing:.025em;transition:background .2s,transform .2s;animation:none}
 .welcome-button:hover{background:#e2cc9c;transform:translateY(-2px)}.welcome-button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.welcome-actions #open-dl-welcome{background:rgba(255,255,255,.07)!important;color:#e2cc9c!important;border-color:rgba(210,183,120,.5)}
+.welcome-actions #open-dl-welcome:hover{background:rgba(255,255,255,.13)!important}
 .welcome-arrow{font-size:1.2rem;line-height:1}
-.welcome-photo-wrap{position:relative;width:min(100%,410px);justify-self:center;padding:13px;border:1px solid rgba(210,183,120,.65);border-radius:220px 220px 12px 12px;animation:welcome-photo-in 1s .3s both}
-.welcome-photo-wrap:before{position:absolute;content:"";inset:7px -8px -8px 7px;border:1px solid rgba(210,183,120,.22);border-radius:220px 220px 12px 12px}
-.welcome-photo{display:block;position:relative;width:100%;height:clamp(350px,50vh,490px);object-fit:cover;object-position:center 25%;border-radius:210px 210px 6px 6px;filter:saturate(.88)}
+.welcome-photo-wrap{position:relative;width:min(100%,410px);justify-self:center;padding:13px;border:1px solid rgba(139,239,216,.78);border-radius:220px 220px 16px 16px;background:linear-gradient(145deg,rgba(132,244,218,.12),rgba(17,91,73,.1));box-shadow:0 0 0 8px rgba(78,206,173,.06),0 0 42px rgba(78,206,173,.22);animation:welcome-photo-in 1s .3s both}
+.welcome-photo-wrap:before{position:absolute;content:"";inset:7px -8px -8px 7px;border:1px solid rgba(118,232,206,.3);border-radius:220px 220px 16px 16px;pointer-events:none}
+.welcome-photo{display:block;position:relative;width:100%;height:clamp(350px,50vh,490px);object-fit:cover;object-position:center 25%;border-radius:210px 210px 8px 8px;filter:saturate(.9)}
 .welcome-photo-caption{position:absolute;right:-16px;bottom:28px;padding:9px 14px;background:#f4efe2;color:#26382d;font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;animation:welcome-rise .65s 1s both}
 .welcome-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid rgba(224,202,157,.18);padding-top:18px;color:#9eafa5;font-size:.76rem;letter-spacing:.08em;animation:welcome-rise .7s .72s both}
 @keyframes welcome-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes welcome-photo-in{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:760px){.welcome-screen{padding:14px}.welcome-shell{min-height:calc(100vh - 28px);padding:20px 20px 22px}.welcome-hero{grid-template-columns:1fr;gap:30px;padding:40px 2px 32px}.welcome-copy h1{font-size:clamp(3.1rem,13vw,5rem)}.welcome-photo-wrap{width:min(78%,330px)}.welcome-photo{height:clamp(300px,48vh,400px)}.welcome-nav{font-size:.68rem;letter-spacing:.12em}.welcome-footer{font-size:.68rem}.welcome-photo-caption{right:-12px}}
+@media(max-width:760px){.welcome-screen{padding:14px}.welcome-shell{min-height:calc(100vh - 28px);padding:20px 20px 22px}.welcome-hero{grid-template-columns:1fr;gap:30px;padding:40px 2px 32px}.welcome-copy h1{font-size:clamp(3.1rem,13vw,5rem)}.welcome-photo-wrap{width:min(78%,330px)}.welcome-photo{height:clamp(300px,48vh,400px)}.welcome-actions{gap:9px}.welcome-actions .welcome-button{padding:10px 13px;font-size:.92rem}.welcome-nav{font-size:.68rem;letter-spacing:.12em}.welcome-footer{font-size:.68rem}.welcome-photo-caption{right:-12px}}
 @media(max-width:390px){.welcome-footer span:last-child{display:none}.welcome-copy h1{font-size:2.9rem}}
 @media(max-height:700px) and (min-width:761px){.welcome-shell{min-height:0}.welcome-hero{padding:28px 4px 24px}.welcome-photo{height:390px}}
 @media(prefers-reduced-motion:reduce){.welcome-screen *, .welcome-screen *::before, .welcome-screen *::after{animation:none!important;transition:none!important}.welcome-button:hover{transform:none}}
@@ -129,6 +135,30 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 #learn .grid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
 #learn .grid button{height:42px}
 }
+</style>
+<style id="dark-mode-style">
+:root[data-theme="dark"] button,:root[data-theme="dark"] select{color:var(--tx);border-color:var(--bd)}
+:root[data-theme="dark"] button:not(.on){background:rgba(255,255,255,.045)}
+:root[data-theme="dark"] button:not(.on):hover{background:rgba(112,224,193,.12)}
+:root[data-theme="dark"] .theme-toggle{border-color:rgba(112,224,193,.45);color:#bceee0}
+:root[data-theme="dark"] .theme-toggle:hover{background:rgba(112,224,193,.12)}
+:root[data-theme="dark"] #tabs button.on,:root[data-theme="dark"] #lay button.on{background:linear-gradient(145deg,#d9bc65,#f2d879);border-color:#ffe28b;color:#17221d;box-shadow:0 0 14px rgba(240,202,100,.32)}
+:root[data-theme="dark"] #learn.lw{background:linear-gradient(145deg,rgba(16,54,47,.96),rgba(7,29,25,.98));border-color:rgba(105,207,181,.38);box-shadow:0 12px 40px rgba(0,0,0,.24),0 0 24px rgba(48,170,139,.08)}
+:root[data-theme="dark"] #learn #lL,:root[data-theme="dark"] #learn #lR{background:linear-gradient(155deg,rgba(34,83,75,.62),rgba(12,40,35,.88));border-color:rgba(133,205,186,.34);box-shadow:inset 0 1px rgba(255,255,255,.07)}
+:root[data-theme="dark"] #learn #ls button{background:rgba(255,255,255,.045);border-color:rgba(157,205,191,.3);color:#d7e8e2}
+:root[data-theme="dark"] #learn #ls button.on{background:linear-gradient(135deg,#d9bc65,#f2d879);border-color:#ffe28b;color:#17221d;box-shadow:0 0 14px rgba(240,202,100,.42)}
+:root[data-theme="dark"] #learn .grid button{background:linear-gradient(145deg,rgba(110,157,147,.28),rgba(48,91,82,.24));border-color:rgba(169,214,199,.3);color:#e5f2ed;box-shadow:inset 0 1px rgba(255,255,255,.1);transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+:root[data-theme="dark"] #learn .grid button:hover{background:linear-gradient(145deg,rgba(142,207,190,.34),rgba(50,108,94,.36));border-color:rgba(177,235,215,.62)}
+:root[data-theme="dark"] #learn .grid button.current{background:linear-gradient(145deg,#b99a45,#f1d36f);border-color:#ffe68d;color:#20251a;box-shadow:0 0 0 1px rgba(255,230,141,.48),0 0 18px rgba(243,204,88,.42),inset 0 1px rgba(255,255,255,.4);transform:translateY(-1px)}
+:root[data-theme="dark"] #learn .big{background:linear-gradient(145deg,rgba(72,217,174,.22),rgba(24,78,67,.62));border-color:rgba(119,229,199,.46);color:#a7f5dc;box-shadow:0 0 24px rgba(54,211,167,.18),inset 0 1px rgba(255,255,255,.12)}
+:root[data-theme="dark"] #learn #li{background:rgba(4,27,23,.82);border-color:rgba(111,224,191,.7);box-shadow:0 0 0 1px rgba(111,224,191,.12),0 0 20px rgba(58,219,174,.2)}
+:root[data-theme="dark"] #learn #li:focus{outline:none;border-color:#76f0cb;box-shadow:0 0 0 2px rgba(118,240,203,.22),0 0 24px rgba(58,219,174,.32)}
+:root[data-theme="dark"] #learn #kb .k{background:linear-gradient(145deg,rgba(112,164,152,.32),rgba(46,89,80,.34));border-color:rgba(180,219,206,.32);color:#e4f0eb;box-shadow:inset 0 1px rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.12)}
+:root[data-theme="dark"] #learn #kb .k.hl{background:linear-gradient(145deg,#d9b74e,#f4d36a);border-color:#ffe58b;color:#19251f;box-shadow:0 0 14px rgba(243,204,88,.55),inset 0 1px rgba(255,255,255,.45)}
+:root[data-theme="dark"] #learn #kb .k.sp.hl{background:linear-gradient(145deg,#39cfa1,#78f0c4);border-color:#a5ffe0;box-shadow:0 0 16px rgba(74,236,186,.58)}
+:root[data-theme="dark"] #learn #fg .fn.hl{color:#b8ffe6}
+:root[data-theme="dark"] #learn #fg .fn.hl b{background:#52e0b3;box-shadow:0 0 16px rgba(82,224,179,.64)}
+:root[data-theme="dark"] #learn #fg .fn.s b{background:#e5c25b;box-shadow:0 0 12px rgba(229,194,91,.44)}
 </style>
 <style id="game-layout">
 /* বেলুন গেম: আধুনিক ও ভারসাম্যপূর্ণ লেআউট */
@@ -357,8 +387,8 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 <h1 id="welcome-title">MUIN <span>BANGLA TYPE</span> ZONE</h1>
 <p class="welcome-bangla">মুঈন বাংলা টাইপ জোন</p> 
 <p class="welcome-description">অক্ষর চিনুন, টাইপিং অনুশীলন করুন, আর নিজের দক্ষতাকে নিয়ে যান আরও এক ধাপ সামনে।</p>
-<button class="welcome-button" id="enter-app" type="button">শুরু করুন <span class="welcome-arrow" aria-hidden="true">↗</span></button>
- <button class="welcome-button" id="open-dl-welcome" type="button" style="background:transparent;color:#e2cc9c;margin-left:10px">⬇️ PC সফটওয়্যার (১০৳)</button>
+<div class="welcome-actions"><button class="welcome-button" id="enter-app" type="button">শুরু করুন <span class="welcome-arrow" aria-hidden="true">↗</span></button>
+<button class="welcome-button" id="open-dl-welcome" type="button"><img class="download-icon" src="assets/cloud-download.png" alt="" aria-hidden="true"> PC সফটওয়্যার (১০০৳)</button></div>
 </div>
 <div class="welcome-photo-wrap"><img class="welcome-photo" src="assets/muin-portrait.png" onerror="this.onerror=null;this.src='./muin-portrait.png'" alt="Muin-এর প্রতিকৃতি"><div class="welcome-photo-caption">By Muin</div></div>
 </div>
@@ -366,8 +396,8 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 </div>
 </section>
 <main id="app" class="hide"><div class="w">
-<div class="top"><h1>⌨️ বাংলা টাইপ জোন</h1>
-<div class="top-controls"><div class="seg" id="lay"><button data-l="bijoy" class="on">বিজয় → Unicode</button><button data-l="ansi">Classic + Sutonny</button></div><button type="button" id="open-dl-top" class="on" style="font-weight:700">⬇️ PC সফটওয়্যার (১০৳)</button>
+<div class="top"><div class="top-title"><h1>⌨️ বাংলা টাইপ জোন</h1><button type="button" id="open-dl-top" class="on pc-software-button" style="font-weight:700"><img class="download-icon" src="assets/cloud-download.png" alt="" aria-hidden="true"> PC সফটওয়্যার (১০০৳)</button></div>
+<div class="top-controls"><button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="ডার্ক মোড চালু করুন"><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">ডার্ক মোড</span></button><div class="seg" id="lay"><button data-l="bijoy" class="on">বিজয় → Unicode</button><button data-l="ansi">Classic + Sutonny</button></div>
 <div class="font-control"><label class="hide" for="font-select">ফন্ট</label><select id="font-select" aria-label="ফন্ট" aria-describedby="font-warning"><option value="default">Hind Siliguri</option><option value="noto">Noto Sans Bengali</option><option value="nikosh">Nikosh / Nishosh</option><option value="kalpurush">Kalpurush</option><option value="arial">Arial Unicode MS</option><option value="sutonny">Sutonny MJ</option><option value="tonny">TonnyBanglaMJ</option></select><label class="hide" for="font-size-select">ফন্ট সাইজ</label><select id="font-size-select" aria-label="ফন্ট সাইজ"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>26</option><option>28</option><option>36</option><option>48</option><option>72</option></select></div></div></div>
 <div class="tabs" style="margin-bottom:12px" id="tabs"><button data-t="learn" class="on">অক্ষর পরিচিতি</button><button data-t="game">🎈 বেলুন গেম</button><button data-t="test">⏱ টাইপিং পরীক্ষা</button><button data-t="practice">📘 অনুশীলন</button></div>
 <div class="mode-note"><p class="mu" id="note"></p></div>
@@ -421,7 +451,7 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 </div>
 </div></section>
 
-<section id="test" class="card hide" hidden><div class="seg" style="margin-bottom:10px"><label class="mu">সময়: <select id="tt"><option value="60">১ মিনিট</option><option value="120">২ মিনিট</option><option value="180">৩ মিনিট</option><option value="300">৫ মিনিট</option></select></label>
+<section id="test" class="card hide" hidden><div class="seg" style="margin-bottom:10px"><label class="mu">সময়: <select id="tt"><option value="60">১ মিনিট</option><option value="120">২ মিনিট</option><option value="180">৩ মিনিট</option><option value="240">৪ মিনিট</option><option value="300">৫ মিনিট</option><option value="600">১০ মিনিট</option><option value="1200">২০ মিনিট</option><option value="1800">৩০ মিনিট</option></select></label>
 <label class="mu">কঠিনতা: <select id="td"><option value="easy">সহজ</option><option value="medium">মধ্যম</option><option value="hard">কঠিন</option></select></label>
 <button id="tn">নতুন অনুচ্ছেদ</button><button id="retry-test" type="button" title="একই অনুচ্ছেদ আবার টাইপ করুন">↻ আবার টাইপ করুন</button><button id="t-hist" type="button" title="আগের পরীক্ষার ফলাফল">📊 ইতিহাস</button></div>
 <div class="pass" id="tp"></div>
@@ -443,6 +473,11 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 <script src="assets/bijoy-ansi-converter.js?v=20261124-3"></script>
 <script>
 const $=s=>document.querySelector(s);let lay='bijoy';
+const themeRoot=document.documentElement,themeToggle=$('#theme-toggle');
+function syncThemeToggle(){const dark=themeRoot.dataset.theme==='dark';themeToggle.setAttribute('aria-pressed',String(dark));themeToggle.setAttribute('aria-label',dark?'লাইট মোড চালু করুন':'ডার্ক মোড চালু করুন');$('#theme-icon').textContent=dark?'☀':'☾';$('#theme-label').textContent=dark?'লাইট মোড':'ডার্ক মোড'}
+if(!themeRoot.dataset.theme)themeRoot.dataset.theme=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+syncThemeToggle();
+themeToggle.addEventListener('click',()=>{themeRoot.dataset.theme=themeRoot.dataset.theme==='dark'?'light':'dark';localStorage.setItem('muin-theme',themeRoot.dataset.theme);syncThemeToggle()});
 function hasAnsiConverter(){return typeof window.convertBijoyAnsiToUnicode==='function'}
 function updateAnsiConverterWarning(){const missing=lay=='ansi'&&!hasAnsiConverter(),warning=$('#converter-warning');warning.textContent=missing?'ANSI যাচাইয়ের কনভার্টার লোড হয়নি। assets/bijoy-ansi-converter.js ফাইলটি assets ফোল্ডারে রাখুন, তারপর পৃষ্ঠা রিফ্রেশ করুন।':'';warning.classList.toggle('hide',!missing)}
 function canConvertAnsi(){if(lay!='ansi'||hasAnsiConverter())return true;updateAnsiConverterWarning();return false}
@@ -617,7 +652,7 @@ function kb(step){const c=cur;const s=seqOf(c);
  $('#fg').innerHTML=FC.map((f,i)=>`<div class="fn${f==fin?' hl':''}${f==sf?' s':''}${i==5?' g':''}"><b style="height:${FH[i<5?i:9-i]}px"></b>${i<5?'বাম':'ডান'} ${FB[i<5?i:9-i]}</div>`).join('');
  const nm=x=>(x[0]=='L'?'বাম হাতের ':'ডান হাতের ')+FB[FC.indexOf(x)<5?FC.indexOf(x):9-FC.indexOf(x)];
  $('#ks').textContent=lay=='ansi'&&!BIJOY_KEYS[c]?'Bijoy Classic-এ যুক্তবর্ণ টাইপ করুন':fin?(sh?'Shift ('+nm(sf)+') চেপে ':'')+nm(fin)+' দিয়ে চাপুন'+(s.length>1?` (ধাপ ${Math.min(step||0,s.length-1)+1}/${s.length})`:''):''}
-function pick(c){cur=c;resetAnsiPhysicalInput();$('#lc').textContent=c;const parts=[...c.normalize('NFD')].filter(ch=>ch!='্'),showParts=(letterSection=='j'||letterSection=='t')&&parts.length>1;$('#lc-parts').textContent=showParts?'= '+parts.join(' + '):'';$('#lc-parts').classList.toggle('hide',!showParts);$('#lh').innerHTML=hint(c);$('#lr').textContent='';$('#lr').className='';$('#li').value='';setFieldFont($('#li'));okL=0;okLValue='';kb(0)}
+function pick(c){cur=c;resetAnsiPhysicalInput();$('#lg').querySelectorAll('button').forEach(button=>{const selected=normalizeTypedBangla(button.textContent)===normalizeTypedBangla(c);button.classList.toggle('current',selected);button.setAttribute('aria-pressed',String(selected));if(selected)button.scrollIntoView({block:'nearest',behavior:'smooth'})});$('#lc').textContent=c;const parts=[...c.normalize('NFD')].filter(ch=>ch!='্'),showParts=(letterSection=='j'||letterSection=='t')&&parts.length>1;$('#lc-parts').textContent=showParts?'= '+parts.join(' + '):'';$('#lc-parts').classList.toggle('hide',!showParts);$('#lh').innerHTML=hint(c);$('#lr').textContent='';$('#lr').className='';$('#li').value='';setFieldFont($('#li'));okL=0;okLValue='';kb(0)}
 let okL=0,okLValue='';
 function normalizeTypedBangla(text){return String(text||'').replace(/[\u200C\u200D\uFEFF]/g,'').normalize('NFC')}
 function isCorrectPartial(typed,target){const actual=normalizeTypedBangla(typed).normalize('NFD'),expected=normalizeTypedBangla(target).normalize('NFD');return actual.length>0&&actual.length<expected.length&&expected.startsWith(actual)}
@@ -828,16 +863,24 @@ note();pick('অ');np();
 </script><style>
 #dl-modal{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.65);backdrop-filter:blur(3px)}
 #dl-modal.hide{display:none}
-.dl-box{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dl-box{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:22px;font-size:.94rem;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .dl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.dl-head h2{margin:0;font-size:1.3rem}
+.dl-head h2{margin:0;font-size:1.18rem}
 .dl-close{padding:4px 10px;border-radius:8px;font-weight:700}
-.dl-info{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);margin-bottom:14px;font-size:.92rem}
-.dl-bkash{padding:14px;border-radius:12px;background:rgba(226,19,110,.08);border:1px solid rgba(226,19,110,.3);margin-bottom:14px}
-.dl-bkash-title{font-weight:700;color:#e2136e;font-size:1.05rem;margin-bottom:6px}
-.dl-num{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card);border:1px solid var(--bd);border-radius:8px;font-weight:700;font-size:1.1rem;margin:8px 0}
-.dl-form{display:grid;gap:10px}
-.dl-form input{text-transform:uppercase;font-weight:600;letter-spacing:.05em}
+.dl-info{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);margin-bottom:12px;font-size:.86rem;line-height:1.45}
+.dl-info>div+div{margin-top:2px}
+.dl-bkash{display:grid;gap:6px;padding:12px;border-radius:12px;background:rgba(226,19,110,.08);border:1px solid rgba(226,19,110,.3);margin-bottom:12px;font-size:.88rem;line-height:1.5}
+.dl-bkash-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dl-bkash-title{font-weight:700;color:#e2136e;font-size:.98rem;margin-bottom:0}
+.dl-bkash-logo{display:block;flex:0 0 auto;width:82px;height:38px;object-fit:contain;padding:4px 6px;background:#fff;border:1px solid rgba(226,19,110,.16);border-radius:7px}
+.dl-num{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;font-weight:700;font-size:1rem;margin:0}
+.dl-form{display:grid;gap:8px}
+.dl-form input{text-transform:uppercase;font-weight:600;letter-spacing:.035em;font-size:1rem;padding:9px 10px}
+.dl-form label[for="trx-input"]{font-size:.9rem;font-weight:700;color:#c8105a;margin-top:2px}
+.dl-form #trx-input{border:2px solid #e2136e;border-radius:9px;background:rgba(226,19,110,.07);box-shadow:0 0 0 3px rgba(226,19,110,.12);min-height:46px}
+.dl-form #trx-input::placeholder{text-transform:none;color:var(--mu);font-weight:500;letter-spacing:0}
+.dl-form #trx-input:focus{outline:3px solid rgba(226,19,110,.25);outline-offset:2px;background:var(--card)}
+.dl-form #verify-trx-btn{padding:10px;font-size:.92rem;font-weight:700}
 .dl-msg{font-size:.9rem;font-weight:600;margin:4px 0 0}
 .dl-msg.err{color:var(--bad)}
 .dl-receipt{padding:16px;border-radius:12px;background:var(--ac2);border:1px solid var(--ac);margin-top:12px}
@@ -846,6 +889,18 @@ note();pick('অ');np();
 .dl-pass-box{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:10px 12px;background:var(--card);border:1px dashed var(--ac);border-radius:10px}
 .dl-pass-box code{font-size:1.2rem;font-weight:700;color:var(--ac)}
 .dl-btn-full{display:block;width:100%;text-align:center;text-decoration:none;padding:12px;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;font-size:1.05rem;margin-top:10px}
+@media(max-width:600px){
+  body:has(#dl-modal:not(.hide)){overflow:hidden}
+  #dl-modal{padding:0;place-items:stretch;background:var(--card);backdrop-filter:none}
+  .dl-box{width:100%;height:100vh;height:100dvh;max-height:100dvh;padding:18px 20px;border:0;border-radius:0;box-shadow:none;font-size:.9rem}
+  .dl-head{margin-bottom:10px}.dl-head h2{font-size:1.1rem}
+  .dl-info{font-size:.82rem}
+  .dl-bkash{gap:6px}
+  .dl-bkash-title{font-size:.94rem}
+  .dl-bkash-logo{width:72px;height:34px;padding:3px 5px}
+  .dl-num{font-size:.96rem}
+  .dl-form input{font-size:.95rem}
+}
 </style>
 
 <div id="dl-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="dl-title">
@@ -857,13 +912,13 @@ note();pick('অ');np();
 
     <div class="dl-info">
       <div><strong>সিস্টেম:</strong> Windows 10 / 11 (64-bit) · সম্পূর্ণ অফলাইন</div>
-      <div><strong>ফাইল সাইজ:</strong> ২৮৪ MB (WebView2 সহ) · <strong>ফি:</strong> মাত্র ১০ টাকা</div>
+      <div><strong>ফাইল সাইজ:</strong> ২৮৪ MB (WebView2 সহ) · <strong>ফি:</strong> মাত্র ১০০ টাকা</div>
     </div>
 
     <div id="dl-pay-section">
       <div class="dl-bkash">
-        <div class="dl-bkash-title">bKash পেমেন্ট নির্দেশনা (১০ টাকা)</div>
-        <div>১. নিচের ব্যক্তিগত bKash নম্বরে <strong>Send Money</strong> করুন <strong>১০ টাকা</strong>:</div>
+        <div class="dl-bkash-head"><div class="dl-bkash-title">bKash পেমেন্ট নির্দেশনা (১০০ টাকা)</div><img class="dl-bkash-logo" src="assets/bkash-logo.png" alt="bKash"></div>
+        <div>১. নিচের ব্যক্তিগত bKash নম্বরে <strong>Send Money</strong> করুন <strong>১০০ টাকা</strong>:</div>
         <div class="dl-num">
           <span id="bkash-number">01922790663</span>
           <button type="button" id="copy-bkash" style="padding:4px 10px;font-size:.82rem">কপি</button>
@@ -872,8 +927,9 @@ note();pick('অ');np();
       </div>
 
       <div class="dl-form">
-        <input id="trx-input" placeholder="Transaction ID লিখুন (যেমন: BGC789XYZ1)" autocomplete="off" maxlength="25">
-        <button type="button" class="on" id="verify-trx-btn" style="padding:11px;font-weight:700">পেমেন্ট যাচাই করুন</button>
+        <label for="trx-input">আপনার Transaction ID (TrxID) এখানে লিখুন</label>
+        <input id="trx-input" placeholder="যেমন: BGC789XYZ1" autocomplete="off" maxlength="25">
+        <button type="button" class="on" id="verify-trx-btn">পেমেন্ট যাচাই করুন</button>
         <p class="dl-msg" id="dl-status"></p>
       </div>
     </div>
@@ -892,7 +948,7 @@ note();pick('অ');np();
         <button type="button" id="copy-pass" class="on" style="padding:6px 12px;font-size:.85rem">পাসওয়ার্ড কপি</button>
       </div>
 
-      <a id="sw-download-link" href="https://drive.google.com/uc?export=download&id=1S3dVJnBOekGquQ2_SLnueWvzuAgUyBPS" target="_blank" rel="noopener" class="dl-btn-full">⬇️ সফটওয়্যার ডাউনলোড করুন (284 MB)</a>
+      <a id="sw-download-link" href="https://drive.google.com/uc?export=download&id=1S3dVJnBOekGquQ2_SLnueWvzuAgUyBPS" target="_blank" rel="noopener" class="dl-btn-full"><img class="download-icon" src="assets/cloud-download.png" alt="" aria-hidden="true"> সফটওয়্যার ডাউনলোড করুন (284 MB)</a>
       <div style="font-size:.82rem;color:var(--mu);margin-top:6px;text-align:center">নতুন পেজ খুললে <strong>Download anyway</strong> বাটনে ক্লিক করলে ডাউনলোড শুরু হবে।</div>
     </div>
   </div>
@@ -902,7 +958,8 @@ note();pick('অ');np();
 (function(){
   const FIREBASE_DB_URL = "https://muin-type-zone-default-rtdb.asia-southeast1.firebasedatabase.app";
   const DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1S3dVJnBOekGquQ2_SLnueWvzuAgUyBPS";
-  const REQUIRED_AMOUNT = 10;
+  const REQUIRED_AMOUNT = 100;
+  const LEGACY_UNLOCK_AMOUNT = 10;
 
   const modal = document.getElementById("dl-modal");
   const statusEl = document.getElementById("dl-status");
@@ -920,7 +977,7 @@ note();pick('অ');np();
 
   try {
     const saved = JSON.parse(localStorage.getItem("muin_sw_paid") || "null");
-    if (saved && saved.trxId && saved.amount >= REQUIRED_AMOUNT) {
+    if (saved && saved.trxId && saved.amount >= LEGACY_UNLOCK_AMOUNT) {
       showUnlocked(saved.trxId, saved.amount);
     }
   } catch (e) {}
