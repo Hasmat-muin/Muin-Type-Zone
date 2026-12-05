@@ -358,6 +358,7 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 <p class="welcome-bangla">মুঈন বাংলা টাইপ জোন</p> 
 <p class="welcome-description">অক্ষর চিনুন, টাইপিং অনুশীলন করুন, আর নিজের দক্ষতাকে নিয়ে যান আরও এক ধাপ সামনে।</p>
 <button class="welcome-button" id="enter-app" type="button">শুরু করুন <span class="welcome-arrow" aria-hidden="true">↗</span></button>
+ <button class="welcome-button" id="open-dl-welcome" type="button" style="background:transparent;color:#e2cc9c;margin-left:10px">⬇️ PC সফটওয়্যার (১০৳)</button>
 </div>
 <div class="welcome-photo-wrap"><img class="welcome-photo" src="assets/muin-portrait.png" onerror="this.onerror=null;this.src='./muin-portrait.png'" alt="Muin-এর প্রতিকৃতি"><div class="welcome-photo-caption">By Muin</div></div>
 </div>
@@ -366,7 +367,7 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 </section>
 <main id="app" class="hide"><div class="w">
 <div class="top"><h1>⌨️ বাংলা টাইপ জোন</h1>
-<div class="top-controls"><div class="seg" id="lay"><button data-l="bijoy" class="on">বিজয় → Unicode</button><button data-l="ansi">Classic + Sutonny</button></div>
+<div class="top-controls"><div class="seg" id="lay"><button data-l="bijoy" class="on">বিজয় → Unicode</button><button data-l="ansi">Classic + Sutonny</button></div><button type="button" id="open-dl-top" class="on" style="font-weight:700">⬇️ PC সফটওয়্যার (১০৳)</button>
 <div class="font-control"><label class="hide" for="font-select">ফন্ট</label><select id="font-select" aria-label="ফন্ট" aria-describedby="font-warning"><option value="default">Hind Siliguri</option><option value="noto">Noto Sans Bengali</option><option value="nikosh">Nikosh / Nishosh</option><option value="kalpurush">Kalpurush</option><option value="arial">Arial Unicode MS</option><option value="sutonny">Sutonny MJ</option><option value="tonny">TonnyBanglaMJ</option></select><label class="hide" for="font-size-select">ফন্ট সাইজ</label><select id="font-size-select" aria-label="ফন্ট সাইজ"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>26</option><option>28</option><option>36</option><option>48</option><option>72</option></select></div></div></div>
 <div class="tabs" style="margin-bottom:12px" id="tabs"><button data-t="learn" class="on">অক্ষর পরিচিতি</button><button data-t="game">🎈 বেলুন গেম</button><button data-t="test">⏱ টাইপিং পরীক্ষা</button><button data-t="practice">📘 অনুশীলন</button></div>
 <div class="mode-note"><p class="mu" id="note"></p></div>
@@ -823,4 +824,174 @@ function seqOf(c){c=c.normalize('NFC');if(lay=='ansi'){const independent=ANSI_IN
  if(PH[c])return PH[c].split('');if(c[0]=='র'&&c[1]=='্'&&c.length==3)return['r','r',...(PH[c[2]]||'').split('')];return[...c].flatMap(ch=>ch=='্'?[',',',']:(PH[ch]||'').split(''))}
 function hint(c){const s=seqOf(c);if(lay=='ansi'){const keyName=k=>k=='&'?'Shift+7':k==':'?'Shift+;':/[A-Z]/.test(k)?'Shift+'+k:k;return s.length?'Bijoy Classic (ধাপে ধাপে): '+s.map(keyName).join(' → '):'Bijoy Classic + Sutonny MJ-তে যুক্তবর্ণ টাইপ করুন'}if(lay!='uni'){const keys=s.map(k=>k=='A'?'Shift+A':k).join(' + '),a=[...c.normalize('NFD')];if(a[0]=='র'&&a[1]=='্'&&a.length==3)return '<span class="hint-label hint-label-primary">বিজয় বায়ান্ন:</span> '+keys+' · <span class="hint-label hint-label-secondary">বিকল্প নিয়ম (ইউনিকোড):</span> র + g (হসন্ত) + '+a[2];return 'বিজয়: '+keys}return 'অভ্র/ফোনেটিক কিবোর্ডে: '+s.join('')}
 note();pick('অ');np();
+ 
+</script><style>
+#dl-modal{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.65);backdrop-filter:blur(3px)}
+#dl-modal.hide{display:none}
+.dl-box{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dl-head h2{margin:0;font-size:1.3rem}
+.dl-close{padding:4px 10px;border-radius:8px;font-weight:700}
+.dl-info{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);margin-bottom:14px;font-size:.92rem}
+.dl-bkash{padding:14px;border-radius:12px;background:rgba(226,19,110,.08);border:1px solid rgba(226,19,110,.3);margin-bottom:14px}
+.dl-bkash-title{font-weight:700;color:#e2136e;font-size:1.05rem;margin-bottom:6px}
+.dl-num{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card);border:1px solid var(--bd);border-radius:8px;font-weight:700;font-size:1.1rem;margin:8px 0}
+.dl-form{display:grid;gap:10px}
+.dl-form input{text-transform:uppercase;font-weight:600;letter-spacing:.05em}
+.dl-msg{font-size:.9rem;font-weight:600;margin:4px 0 0}
+.dl-msg.err{color:var(--bad)}
+.dl-receipt{padding:16px;border-radius:12px;background:var(--ac2);border:1px solid var(--ac);margin-top:12px}
+.dl-receipt h3{margin:0 0 10px;color:var(--ac);font-size:1.15rem}
+.dl-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(14,159,110,.2);font-size:.95rem}
+.dl-pass-box{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:10px 12px;background:var(--card);border:1px dashed var(--ac);border-radius:10px}
+.dl-pass-box code{font-size:1.2rem;font-weight:700;color:var(--ac)}
+.dl-btn-full{display:block;width:100%;text-align:center;text-decoration:none;padding:12px;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;font-size:1.05rem;margin-top:10px}
+</style>
+
+<div id="dl-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="dl-title">
+  <div class="dl-box">
+    <div class="dl-head">
+      <h2 id="dl-title">💻 মুঈন টাইপ জোন (PC অফলাইন)</h2>
+      <button type="button" class="dl-close" id="dl-close">✕</button>
+    </div>
+
+    <div class="dl-info">
+      <div><strong>সিস্টেম:</strong> Windows 10 / 11 (64-bit) · সম্পূর্ণ অফলাইন</div>
+      <div><strong>ফাইল সাইজ:</strong> ২৮৪ MB (WebView2 সহ) · <strong>ফি:</strong> মাত্র ১০ টাকা</div>
+    </div>
+
+    <div id="dl-pay-section">
+      <div class="dl-bkash">
+        <div class="dl-bkash-title">bKash পেমেন্ট নির্দেশনা (১০ টাকা)</div>
+        <div>১. নিচের ব্যক্তিগত bKash নম্বরে <strong>Send Money</strong> করুন <strong>১০ টাকা</strong>:</div>
+        <div class="dl-num">
+          <span id="bkash-number">01922790663</span>
+          <button type="button" id="copy-bkash" style="padding:4px 10px;font-size:.82rem">কপি</button>
+        </div>
+        <div>২. টাকা পাঠানোর পর মেসেজে পাওয়া <strong>Transaction ID (TrxID)</strong> নিচে পেস্ট করে যাচাই করুন।</div>
+      </div>
+
+      <div class="dl-form">
+        <input id="trx-input" placeholder="Transaction ID লিখুন (যেমন: BGC789XYZ1)" autocomplete="off" maxlength="25">
+        <button type="button" class="on" id="verify-trx-btn" style="padding:11px;font-weight:700">পেমেন্ট যাচাই করুন</button>
+        <p class="dl-msg" id="dl-status"></p>
+      </div>
+    </div>
+
+    <div id="dl-unlocked" class="dl-receipt hide">
+      <h3>✅ পেমেন্ট সফলভাবে যাচাই হয়েছে!</h3>
+      <div class="dl-row"><span>Transaction ID:</span><strong id="rec-trx"></strong></div>
+      <div class="dl-row"><span>পেমেন্টের পরিমাণ:</span><strong id="rec-amt"></strong></div>
+      <div class="dl-row"><span>পেমেন্ট স্ট্যাটাস:</span><strong style="color:var(--ac)">পরিশোধিত (Paid)</strong></div>
+
+      <div class="dl-pass-box">
+        <div>
+          <div style="font-size:.78rem;color:var(--mu)">ইনস্টল পাসওয়ার্ড:</div>
+          <code id="sw-pass">muin575106</code>
+        </div>
+        <button type="button" id="copy-pass" class="on" style="padding:6px 12px;font-size:.85rem">পাসওয়ার্ড কপি</button>
+      </div>
+
+      <a id="sw-download-link" href="https://drive.google.com/uc?export=download&id=1S3dVJnBOekGquQ2_SLnueWvzuAgUyBPS" target="_blank" rel="noopener" class="dl-btn-full">⬇️ সফটওয়্যার ডাউনলোড করুন (284 MB)</a>
+      <div style="font-size:.82rem;color:var(--mu);margin-top:6px;text-align:center">নতুন পেজ খুললে <strong>Download anyway</strong> বাটনে ক্লিক করলে ডাউনলোড শুরু হবে।</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const FIREBASE_DB_URL = "https://muin-type-zone-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1S3dVJnBOekGquQ2_SLnueWvzuAgUyBPS";
+  const REQUIRED_AMOUNT = 10;
+
+  const modal = document.getElementById("dl-modal");
+  const statusEl = document.getElementById("dl-status");
+  const trxInput = document.getElementById("trx-input");
+  const verifyBtn = document.getElementById("verify-trx-btn");
+
+  document.getElementById("sw-download-link").href = DOWNLOAD_URL;
+
+  function showUnlocked(trxId, amount) {
+    document.getElementById("dl-pay-section").classList.add("hide");
+    document.getElementById("dl-unlocked").classList.remove("hide");
+    document.getElementById("rec-trx").textContent = trxId;
+    document.getElementById("rec-amt").textContent = amount + " টাকা";
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("muin_sw_paid") || "null");
+    if (saved && saved.trxId && saved.amount >= REQUIRED_AMOUNT) {
+      showUnlocked(saved.trxId, saved.amount);
+    }
+  } catch (e) {}
+
+  function openModal() { modal.classList.remove("hide"); }
+  function closeModal() { modal.classList.add("hide"); }
+
+  ["open-dl-welcome", "open-dl-top"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", openModal);
+  });
+  document.getElementById("dl-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+  document.getElementById("copy-bkash").addEventListener("click", function() {
+    navigator.clipboard.writeText("01922790663");
+    this.textContent = "কপি হয়েছে ✓";
+    setTimeout(() => this.textContent = "কপি", 1500);
+  });
+
+  document.getElementById("copy-pass").addEventListener("click", function() {
+    navigator.clipboard.writeText("muin575106");
+    this.textContent = "কপি হয়েছে ✓";
+    setTimeout(() => this.textContent = "পাসওয়ার্ড কপি", 1500);
+  });
+
+  verifyBtn.addEventListener("click", async () => {
+    const trxId = trxInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (trxId.length < 6) {
+      statusEl.textContent = "❌ সঠিক Transaction ID লিখুন।";
+      statusEl.className = "dl-msg err";
+      return;
+    }
+
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "যাচাই করা হচ্ছে...";
+    statusEl.textContent = "";
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/bkash_payments/${trxId}.json`);
+      const data = await res.json();
+
+      if (!data) {
+        statusEl.textContent = "❌ এই Transaction ID-টি পাওয়া যায়নি। টাকা পাঠিয়ে থাকলে ৩০ সেকেন্ড পর আবার চেষ্টা করুন।";
+        statusEl.className = "dl-msg err";
+      } else {
+        const paidAmount = Number(data.amount) || 0;
+        if (paidAmount < REQUIRED_AMOUNT) {
+          statusEl.textContent = `⚠️ আপনি ${paidAmount} টাকা পেমেন্ট করেছেন। সফটওয়্যারটি আনলক করতে কমপক্ষে ${REQUIRED_AMOUNT} টাকা পাঠাতে হবে।`;
+          statusEl.className = "dl-msg err";
+        } else if (data.used) {
+          statusEl.textContent = "❌ এই Transaction ID-টি ইতিমধ্যে একবার ব্যবহৃত হয়ে গেছে।";
+          statusEl.className = "dl-msg err";
+        } else {
+          await fetch(`${FIREBASE_DB_URL}/bkash_payments/${trxId}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ used: true, usedAt: new Date().toISOString() })
+          });
+
+          localStorage.setItem("muin_sw_paid", JSON.stringify({ trxId, amount: paidAmount }));
+          showUnlocked(trxId, paidAmount);
+        }
+      }
+    } catch (err) {
+      statusEl.textContent = "❌ ইন্টারনেট সংযোগ বা সার্ভার সমস্যা। আবার চেষ্টা করুন।";
+      statusEl.className = "dl-msg err";
+    } finally {
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = "পেমেন্ট যাচাই করুন";
+    }
+  });
+})();
 </script></body></html>
