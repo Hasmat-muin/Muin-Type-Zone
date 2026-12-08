@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>কুইজ প্ল্যাটফর্ম</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--tx:#16241f;--mu:#5e6f68;--pr:#0f6b57;--pt:#fff;--pr2:#e1f1ec;--ok:#15803d;--okb:#e5f6ea;--no:#c62828;--nob:#fdeaea;--bd:#dce5e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#16231f;--tx:#e6f0ec;--mu:#93a8a0;--pr:#4cc4a3;--pt:#08201a;--pr2:#1b3a32;--ok:#5fd68a;--okb:#12311f;--no:#f28b82;--nob:#3a1b1b;--bd:#27382f}}
+:root[data-theme="dark"]{--bg:#0e1714;--card:#16231f;--tx:#e6f0ec;--mu:#93a8a0;--pr:#4cc4a3;--pt:#08201a;--pr2:#1b3a32;--ok:#5fd68a;--okb:#12311f;--no:#f28b82;--nob:#3a1b1b;--bd:#27382f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Bengali","Hind Siliguri","Kalpurush",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:600}
+.badge i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.on{background:var(--okb);color:var(--ok)}.off{background:var(--nob);color:var(--no)}.adm{background:var(--pr2);color:var(--pr)}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;border:1px solid var(--bd);margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;border:0;background:transparent}.tabs button.act{background:var(--pr2);color:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 16px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.p,.btn.p{background:var(--pr);border-color:var(--pr);color:var(--pt)}
+button.d{color:var(--no)}button:disabled{opacity:.5;cursor:not-allowed}
+button.sm{padding:5px 12px;font-size:.88rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid var(--pr);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.tools>*{flex:none;min-width:0}
+.drop{border:2px dashed var(--bd);border-radius:16px;padding:22px 14px;text-align:center;color:var(--mu)}
+.drop .ic{font-size:2.2rem}
+input[type=text],input[type=number],input[type=password],input[type=search],textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+textarea{resize:vertical;min-height:54px}
+label.l{font-size:.85rem;color:var(--mu);display:block;margin:6px 0 2px}
+.opt{display:flex;align-items:center;gap:8px;margin:6px 0}.opt input[type=text]{flex:1}
+.k{width:26px;height:26px;border-radius:50%;background:var(--pr2);color:var(--pr);display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none}
+.q{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--card)}
+.qh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--pr)}
+.choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin:7px 0;font-weight:500;padding:11px 14px}
+.choice.sel{border-color:var(--pr);background:var(--pr2)}
+.choice.ok{border-color:var(--ok);background:var(--okb)}.choice.no{border-color:var(--no);background:var(--nob)}
+.timer{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-bottom:12px}.bar b{display:block;height:100%;background:var(--pr);transition:width .3s}
+.loader{text-align:center;padding:30px 10px}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--pr2);border-top-color:var(--pr);margin:0 auto 14px;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.scan{position:relative;display:inline-block;max-width:220px;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.scan img{display:block;max-width:100%}.scan:after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--pr);box-shadow:0 0 14px var(--pr);animation:m 1.6s ease-in-out infinite alternate}
+@keyframes m{from{top:0}to{top:calc(100% - 4px)}}
+@media (prefers-reduced-motion:reduce){.spin,.scan:after{animation:none}}
+.score{text-align:center}.big{font-size:2.6rem;font-weight:800;color:var(--pr)}
+.stats{display:flex;gap:8px;margin:10px 0}.stats div{flex:1;padding:10px;border-radius:12px;font-weight:700}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--pr2);flex:none}
+.item{display:flex;gap:12px;align-items:center}.item .grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:.9rem}.hide{display:none!important}
+.err{color:var(--no);font-size:.9rem;min-height:1.3em;margin:6px 0}
+/* সূচিপত্র */
+.cat{margin:18px 0 8px;display:flex;align-items:baseline;gap:8px}
+.topic{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px;padding:13px 16px;font-weight:500}
+.topic .tt{display:flex;flex-direction:column;min-width:0}.topic b{font-weight:700}
+.topic .go{width:34px;height:34px;border-radius:50%;background:var(--pr);color:var(--pt);display:grid;place-items:center;flex:none;font-size:.8rem}
+.topic:hover{border-color:var(--pr)}
+footer{text-align:center;margin:26px 0 6px}
+.lk{border:0;background:transparent;color:var(--mu);font-size:.82rem;font-weight:500;padding:6px 10px;text-decoration:underline}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .card{width:100%;max-width:340px;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:60;max-width:90%}
+.home-link{font:inherit;color:var(--pr);font-weight:600;text-decoration:none;padding:6px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.home-link:hover{border-color:var(--pr);background:var(--pr2)}
+@media(max-width:520px){.item{flex-wrap:wrap}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>📝 কুইজ প্ল্যাটফর্ম</h1>
+<div class="hr"><a class="home-link" href="index.html">🏠 মূল পাতা</a><span id="adb" class="badge adm hide">Admin Mode</span><button id="lo" class="sm hide">Logout</button><span id="net" class="badge on"><i></i><span>অনলাইন</span></span></div>
+</header>
+<nav id="tabs" class="tabs hide">
+<button data-v="new">➕ নতুন কুইজ</button><button data-v="drafts">📝 ড্রাফট</button><button data-v="pub">📚 প্রকাশিত</button><button data-v="menu">👁️ স্টুডেন্ট ভিউ</button>
+</nav>
+<main id="app"></main>
+<footer><button id="al" class="lk">Admin Login</button></footer>
+</div>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="card"><h2 id="mt">🔐 Admin Login</h2>
+<label class="l" for="pw">পাসওয়ার্ড</label><input type="password" id="pw" autocomplete="off">
+<p id="pe" class="err" role="alert"></p>
+<div class="row"><button id="pc">বাতিল</button><button class="p" id="pg">লগইন</button></div></div>
+</div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+(function(){
+/* ================= কনফিগারেশন (এখানে বদলান) ================= */
+var CFG={
+  // Firebase Realtime Database URL বসান, যেমন: 'https://my-quiz-default-rtdb.firebaseio.com'
+  // ফাঁকা রাখলে "টেস্ট মোড" চলবে: কুইজ শুধু এই ব্রাউজারের localStorage-এ প্রকাশ হবে (অন্য ডিভাইসে দেখা যাবে না)।
+  FIREBASE_DB_URL:'',
+  DB_NODE:'quizzes',
+  ADMIN_PASSWORD:'1234', // প্রকাশের আগে নিজের পাসওয়ার্ড বদলান।
+  // এটি শুধু UI gate; client-side পাসওয়ার্ড দিয়ে admin access নিরাপদে সীমাবদ্ধ করা যায় না।
+  ADMIN_URL_NEEDS_PASSWORD:true,
+  GEMINI_MODELS:['gemini-3.8-flash'],
+  DEFAULT_CATEGORIES:['বাংলা ব্যাকরণ','সাধারণ জ্ঞান','গণিত','ইংরেজি','বিজ্ঞান']
+};
+var K={key:'gemini_key_v1',cache:'qp_cache_v1',shared:'qp_shared_v1',drafts:'qp_drafts_v1',adm:'qp_admin_v1'};
+var REMOTE=!!String(CFG.FIREBASE_DB_URL).trim();
+
+/* ================= সাধারণ হেল্পার ================= */
+var mem={};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}}
+function lsSet(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+var $=function(s,r){return(r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var bn=function(n){return String(n).replace(/\d/g,function(d){return'০১২৩৪৫৬৭৮৯'[d]})};
+var L=['ক','খ','গ','ঘ'];
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.add('hide')},2600)}
+function fmt(s){s=Math.max(0,s);return bn(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))}
+
+/* ================= ডেটা স্তর (Firebase REST / localStorage) ================= */
+function toArr(v){return Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort(function(a,b){return a-b}).map(function(k){return v[k]}):[])}
+function normQuiz(x,id){
+  if(!x||typeof x!=='object')return null;
+  var qs=toArr(x.questions).map(function(r){
+    if(!r)return null;
+    var o=toArr(r.o).slice(0,4).map(function(s){return String(s==null?'':s)});while(o.length<4)o.push('');
+    var a=parseInt(r.a,10);return{q:String(r.q||''),o:o,a:a>=0&&a<4?a:0}
+  }).filter(function(r){return r&&r.q.trim()&&r.o.filter(function(s){return s.trim()}).length>=2});
+  if(!qs.length)return null;
+  return{id:String(id),title:String(x.title||'নামহীন কুইজ'),category:String(x.category||'অন্যান্য'),minutes:Math.max(1,parseInt(x.minutes,10)||10),questions:qs,ts:+x.ts||0,date:String(x.date||'')}
+}
+function normList(raw){var out=[];if(!raw||typeof raw!=='object')return out;Object.keys(raw).forEach(function(k){var z=normQuiz(raw[k],k);if(z)out.push(z)});out.sort(function(a,b){return b.ts-a.ts});return out}
+function toMap(l){var m={};l.forEach(function(z){m[z.id]=z});return m}
+async function jf(url,opt){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},12000);
+  try{var r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw{status:r.status};return await r.json()}
+  finally{clearTimeout(t)}
+}
+function dbUrl(id){return String(CFG.FIREBASE_DB_URL).trim().replace(/\/+$/,'')+'/'+CFG.DB_NODE+(id?'/'+encodeURIComponent(id):'')+'.json'}
+async function publish(d){
+  var id=d.pubId||('q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  var body={title:d.title.trim(),category:d.category.trim(),minutes:d.minutes,questions:d.questions.map(function(r){return{q:r.q,o:r.o,a:r.a}}),ts:Date.now(),date:new Date().toLocaleDateString('bn-BD')};
+  if(REMOTE)await jf(dbUrl(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  else{var m=lsGet(K.shared,{});m[id]=body;lsSet(K.shared,m)}
+  return id
+}
+async function unpublish(id){
+  if(REMOTE)await jf(dbUrl(id),{method:'DELETE'});
+  else{var m=lsGet(K.shared,{});delete m[id];lsSet(K.shared,m)}
+}
+function failMsg(e){
+  if(e&&(e.status===401||e.status===403))return'Firebase Rules-এ লেখার অনুমতি নেই। Firebase Console → Realtime Database → Rules দেখুন।';
+  if(e&&e.name==='AbortError')return'সংযোগ টাইমআউট হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+  if(!navigator.onLine)return'ইন্টারনেট নেই। অনলাইনে এসে আবার চেষ্টা করুন।';
+  return'সার্ভারে সংযোগ হয়নি। FIREBASE_DB_URL ঠিক আছে কিনা দেখুন।'
+}
+
+/* ================= স্টেট ================= */
+var app=$('#app'),admin=false,view='menu',draft=null,sess=null,tm=null,term='',synced=null,lastSync=0;
+var quizzes=normList(REMOTE?(lsGet(K.cache,{}).map||{}):lsGet(K.shared,{}));
+
+async function sync(){
+  try{
+    var raw=REMOTE?await jf(dbUrl()):lsGet(K.shared,{});
+    quizzes=normList(raw);
+    lsSet(K.cache,{ts:Date.now(),map:toMap(quizzes)});
+    lastSync=Date.now();synced=true
+  }catch(e){synced=false}
+  if(view==='menu')drawList();else if(view==='pub')render();
+  status()
+}
+function status(){
+  var o=navigator.onLine,b=$('#net');b.className='badge '+(o?'on':'off');b.lastChild.textContent=o?'অনলাইন':'অফলাইন';
+  var s=$('#sync');if(!s)return;
+  if(!o)s.textContent=quizzes.length?'📴 অফলাইন — সংরক্ষিত '+bn(quizzes.length)+'টি বিষয় দেখানো হচ্ছে':'📴 অফলাইন';
+  else if(synced===false)s.textContent='⚠️ নতুন তালিকা আনা যায়নি — সংরক্ষিত তালিকা দেখানো হচ্ছে';
+  else if(lastSync)s.textContent='✅ তালিকা হালনাগাদ — ইন্টারনেট ছাড়াও এই ডিভাইসে চলবে';
+  else s.textContent='🔄 নতুন তালিকা আনা হচ্ছে…'
+}
+addEventListener('online',function(){status();sync()});
+addEventListener('offline',status);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&view==='menu')sync()});
+
+/* ================= লগইন / লগআউট ================= */
+function openLogin(){$('#modal').classList.remove('hide');$('#pw').value='';$('#pe').textContent='';$('#pw').focus()}
+function closeLogin(){$('#modal').classList.add('hide')}
+function setAdmin(){admin=true;try{sessionStorage.setItem(K.adm,'1')}catch(e){}}
+function tryLogin(){
+  if($('#pw').value===CFG.ADMIN_PASSWORD){setAdmin();closeLogin();stop();draft=null;view='new';render()}
+  else{$('#pe').textContent='পাসওয়ার্ড ভুল হয়েছে।';$('#pw').select()}
+}
+function logout(){
+  admin=false;try{sessionStorage.removeItem(K.adm)}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  stop();draft=null;view='menu';render()
+}
+$('#al').onclick=openLogin;$('#lo').onclick=logout;$('#pc').onclick=closeLogin;$('#pg').onclick=tryLogin;
+$('#pw').onkeydown=function(e){if(e.key==='Enter')tryLogin();if(e.key==='Escape')closeLogin()};
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){stop();view=b.dataset.v;render()}});
+
+/* ================= রেন্ডার ================= */
+function stop(){clearInterval(tm);tm=null;sess=null}
+function chrome(){
+  $('#tabs').classList.toggle('hide',!admin);$('#adb').classList.toggle('hide',!admin);$('#lo').classList.toggle('hide',!admin);
+  $('#al').classList.toggle('hide',admin||view==='take');
+  document.querySelectorAll('#tabs button').forEach(function(b){b.className=b.dataset.v===view?'act':''})
+}
+function render(){
+  chrome();
+  if(view==='menu')return menu();
+  if(view==='take')return take();
+  if(view==='result')return result();
+  if(!admin){view='menu';chrome();return menu()}
+  if(view==='new')return draft?editor():home();
+  if(view==='drafts')return drafts();
+  if(view==='pub')return pubList()
+}
+
+/* ================= স্টুডেন্ট: সূচিপত্র ================= */
+function menu(){
+  app.innerHTML='<div class="card"><h2>পরীক্ষার সূচিপত্র</h2><p class="mu" style="margin:0 0 10px">একটি বিষয়ে ক্লিক করুন, সঙ্গে সঙ্গে পরীক্ষা শুরু হবে।</p><input type="search" id="sr" placeholder="🔍 বিষয় বা ক্যাটাগরি খুঁজুন" value="'+esc(term)+'" aria-label="খুঁজুন"><p class="mu" id="sync" style="margin:8px 0 0"></p></div><div id="list"></div>';
+  $('#sr').oninput=function(e){term=e.target.value;drawList()};
+  drawList();status()
+}
+function drawList(){
+  var el=$('#list');if(!el)return;
+  var t=term.trim().toLowerCase();
+  var l=quizzes.filter(function(z){return!t||(z.title+' '+z.category).toLowerCase().indexOf(t)>-1});
+  if(!l.length){
+    el.innerHTML='<div class="card" style="text-align:center"><h2>'+(quizzes.length?'কোনো বিষয় পাওয়া যায়নি':'এখনো কোনো কুইজ নেই')+'</h2><p class="mu" style="margin:0">'+(quizzes.length?'অন্য শব্দ দিয়ে খুঁজুন।':(navigator.onLine?'নতুন বিষয় যোগ হলে এখানে দেখা যাবে।':'ইন্টারনেট চালু করে একবার পেজটি খুলুন, তাহলে কুইজগুলো এই ডিভাইসে সংরক্ষিত হবে।'))+'</p></div>';
+    return
+  }
+  var g={},cats=[];
+  l.forEach(function(z){if(!g[z.category]){g[z.category]=[];cats.push(z.category)}g[z.category].push(z)});
+  cats.sort(function(a,b){return a.localeCompare(b,'bn')});
+  var h='';
+  cats.forEach(function(c){
+    h+='<div class="cat"><h3>'+esc(c)+'</h3><span class="mu">'+bn(g[c].length)+'টি বিষয়</span></div>';
+    g[c].forEach(function(z){h+='<button class="topic" data-id="'+esc(z.id)+'"><span class="tt"><b>'+esc(z.title)+'</b><span class="mu">'+bn(z.questions.length)+'টি প্রশ্ন • '+bn(z.minutes)+' মিনিট</span></span><span class="go" aria-hidden="true">▶</span></button>'})
+  });
+  el.innerHTML=h;
+  el.onclick=function(e){var b=e.target.closest('.topic');if(!b)return;var z=quizzes.filter(function(x){return x.id===b.dataset.id})[0];if(z)start(z,'menu')}
+}
+
+/* ================= পরীক্ষা ================= */
+function start(z,back){
+  sess={z:z,ans:z.questions.map(function(){return-1}),idx:0,mode:'one',left:z.minutes*60,back:back||'menu'};
+  view='take';clearInterval(tm);
+  tm=setInterval(function(){if(!sess)return;sess.left--;var e=$('#tt');if(e)e.textContent=fmt(sess.left);if(sess.left<=0)finish()},1000);
+  render();window.scrollTo(0,0)
+}
+function qHTML(i){
+  var q=sess.z.questions[i],h='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+'</div><p style="font-weight:600">'+esc(q.q)+'</p>';
+  q.o.forEach(function(o,j){if(o.trim())h+='<button class="choice'+(sess.ans[i]===j?' sel':'')+'" data-i="'+i+'" data-j="'+j+'"><span class="k">'+L[j]+'</span><span>'+esc(o)+'</span></button>'});
+  return h+'</div>'
+}
+function take(){
+  var n=sess.z.questions.length,done=sess.ans.filter(function(x){return x>=0}).length;
+  var h='<div class="timer"><span>⏱️ <span id="tt">'+fmt(sess.left)+'</span></span><span class="mu">উত্তর: '+bn(done)+'/'+bn(n)+'</span></div><div class="bar"><b style="width:'+(done/n*100)+'%"></b></div>'+
+  '<p class="mu" style="margin:0 0 8px">'+esc(sess.z.title)+'</p><div class="tools"><button class="sm" id="ex">← '+(sess.back==='menu'?'সূচিপত্র':'ফিরে যান')+'</button><button class="sm" id="md">'+(sess.mode==='one'?'সবগুলো একসাথে দেখুন':'একটি করে দেখুন')+'</button></div>';
+  if(sess.mode==='all'){for(var i=0;i<n;i++)h+=qHTML(i);h+='<button class="p" id="sb" style="width:100%">✅ সাবমিট করুন</button>'}
+  else{h+=qHTML(sess.idx)+'<div class="row"><button id="pv"'+(sess.idx?'':' disabled')+'>← আগের</button>'+(sess.idx<n-1?'<button class="p" id="nx">পরের →</button>':'<button class="p" id="sb">✅ সাবমিট</button>')+'</div>'}
+  app.innerHTML=h;
+  app.querySelectorAll('.choice').forEach(function(b){b.onclick=function(){var sc=window.scrollY;sess.ans[+b.dataset.i]=+b.dataset.j;take();window.scrollTo(0,sc)}});
+  $('#ex').onclick=function(){if(confirm('পরীক্ষা বন্ধ করবেন? এই পরীক্ষার উত্তর সংরক্ষিত হবে না।')){var b=sess.back;stop();view=b;render()}};
+  $('#md').onclick=function(){sess.mode=sess.mode==='one'?'all':'one';take()};
+  var sb=$('#sb');if(sb)sb.onclick=function(){var un=sess.ans.filter(function(x){return x<0}).length;if(!un||confirm(bn(un)+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও সাবমিট করবেন?'))finish()};
+  var nx=$('#nx');if(nx)nx.onclick=function(){sess.idx++;take()};var pv=$('#pv');if(pv)pv.onclick=function(){sess.idx--;take()}
+}
+function finish(){clearInterval(tm);view='result';render()}
+function result(){
+  var z=sess.z,c=0,w=0,s=0;
+  z.questions.forEach(function(q,i){var a=sess.ans[i];if(a<0)s++;else if(a===q.a)c++;else w++});
+  var n=z.questions.length,pc=Math.round(c/n*100),used=z.minutes*60-Math.max(0,sess.left);
+  var h='<div class="card score"><div class="mu">'+esc(z.title)+'</div><div class="big">'+bn(c)+' / '+bn(n)+'</div><div>'+bn(pc)+'% — '+(pc>=80?'🏆 চমৎকার!':pc>=50?'👍 ভালো, আরও চর্চা করুন':'💪 আবার চেষ্টা করুন')+'</div>'+
+  '<div class="stats"><div style="background:var(--okb);color:var(--ok)">✔ সঠিক<br>'+bn(c)+'</div><div style="background:var(--nob);color:var(--no)">✘ ভুল<br>'+bn(w)+'</div><div style="background:var(--pr2);color:var(--pr)">– বাদ<br>'+bn(s)+'</div></div><div class="mu">সময় লেগেছে: '+fmt(used)+'</div></div><h2>বিস্তারিত ফলাফল</h2>';
+  z.questions.forEach(function(q,i){
+    var a=sess.ans[i];
+    h+='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+' '+(a<0?'<span class="mu">— উত্তর দেননি</span>':a===q.a?'<span style="color:var(--ok)">✔ সঠিক</span>':'<span style="color:var(--no)">✘ ভুল</span>')+'</div><p style="font-weight:600">'+esc(q.q)+'</p>';
+    q.o.forEach(function(o,j){if(!o.trim())return;var cl=j===q.a?'ok':(j===a?'no':'');h+='<div class="choice '+cl+'"><b>'+L[j]+'.</b><span>'+esc(o)+(j===q.a?' ✔':'')+(j===a&&j!==q.a?' (আপনার উত্তর)':'')+'</span></div>'});
+    h+='</div>'
+  });
+  var back=sess.back;
+  h+='<div class="row"><button class="p" id="ag">🔁 আবার দিন</button><button id="bk">'+(back==='menu'?'📚 সূচিপত্র':'← ফিরে যান')+'</button></div>';
+  app.innerHTML=h;
+  $('#ag').onclick=function(){start(z,back)};
+  $('#bk').onclick=function(){stop();view=back;render()};
+  window.scrollTo(0,0)
+}
+
+/* ================= অ্যাডমিন: Gemini ================= */
+function b64(b){return new Promise(function(r,j){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1])};f.onerror=function(){j(new Error('PDF-এর ডেটা পড়া যায়নি।'))};f.readAsDataURL(b)})}
+async function geminiShim(){
+  var key='';try{key=(localStorage.getItem(K.key)||'').trim()}catch(e){throw{code:'storage'}}
+  if(!key)return null;
+  return{json:async function(prompt,opts){
+    var parts=[{text:prompt}],docs=(opts&&opts.documents)||[];
+    for(var i=0;i<docs.length;i++)parts.push({inline_data:{mime_type:'application/pdf',data:await b64(docs[i])}});
+    var last;
+    for(var k=0;k<CFG.GEMINI_MODELS.length;k++){
+      try{
+        var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+CFG.GEMINI_MODELS[k]+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
+        var d=await r.json();
+        if(!r.ok)throw{code:'api',status:r.status,message:d&&d.error&&d.error.message||''};
+        var candidate=d&&d.candidates&&d.candidates[0];
+        if(!candidate||!candidate.content||!candidate.content.parts)throw{code:'api',message:'Google কোনো ব্যবহারযোগ্য উত্তর দেয়নি।'};
+        var t=candidate.content.parts.map(function(p){return p.text||''}).join('').replace(/```json|```/g,'').trim();
+        if(!t)throw{code:'api',message:'PDF/লেখার জন্য Google কোনো উত্তর দেয়নি।'};
+        return JSON.parse(t)
+      }catch(e){last=e}
+    }
+    throw last||{}
+  }}
+}
+function blankQ(){return{q:'',o:['','','',''],a:0}}
+function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:String(x.q||''),o:o.map(String),a:Math.max(0,Math.min(3,+x.answer||0))}})}
+function autosave(){var a=lsGet(K.drafts,[]);draft.id=Date.now();draft.date=new Date().toLocaleDateString('bn-BD');a.unshift(JSON.parse(JSON.stringify(draft)));lsSet(K.drafts,a)}
+
+/* ---------- অ্যাডমিন: নতুন কুইজ (PDF / লেখা / ম্যানুয়াল) ---------- */
+function home(){
+  var off=!navigator.onLine;
+  app.innerHTML=  '<div class="card"><label class="l" for="gk">🔑 Gemini API Key (ফ্রি Key: aistudio.google.com/apikey)</label><div class="row"><input type="password" id="gk" placeholder="AIza..." autocomplete="off"><button class="p" id="gks">Key সেভ করুন</button></div><p class="mu" style="margin:6px 0 0">Key এই ব্রাউজারের local storage-এ থাকে এবং সরাসরি Google-এ যায়। ব্রাউজার/ওয়েবসাইট ব্যবহারকারীরা এটি দেখতে পারে—Google Cloud-এ API restriction ও usage limit দিন।</p></div>'+
+  '<div class="card"><h2>প্রশ্নপত্রের PDF আপলোড করুন</h2><div class="drop"><div class="ic">📄</div><p>PDF-এর সব পৃষ্ঠা পড়ে সেখানকার প্রশ্ন বা বিষয়বস্তু থেকে MCQ কুইজ তৈরি হবে।</p>'+
+  '<div class="row"><label class="btn p">📄 PDF নির্বাচন করুন<input id="pdf" type="file" accept=".pdf,application/pdf" hidden></label></div><p class="mu" style="margin:8px 0 0">সর্বোচ্চ ফাইল সাইজ ১৪ MB। প্রসেসিংয়ের জন্য ইন্টারনেট লাগবে।</p></div>'+
+  (off?'<p class="mu">⚠️ AI প্রসেসিংয়ের জন্য ইন্টারনেট লাগবে।</p>':'')+'</div>'+
+  '<div class="card"><h2>📄 লেখা থেকে AI কুইজ</h2><p class="mu">যেকোনো অনুচ্ছেদ, নোট বা অধ্যায় পেস্ট করুন — AI সেটি থেকে MCQ বানিয়ে দেবে।</p><textarea id="txt" style="min-height:140px" placeholder="এখানে লেখা পেস্ট করুন..."></textarea><div class="row" style="margin-top:10px;align-items:center"><div><label class="l" for="nq">প্রশ্নের সংখ্যা</label><select id="nq" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div><button class="p" id="gen" style="align-self:flex-end">✨ কুইজ বানান</button></div></div>'+
+  '<div class="card"><button id="blank" style="width:100%">✍️ হাতে লিখে নতুন কুইজ বানান</button></div>';
+  try{$('#gk').value=localStorage.getItem(K.key)||''}catch(e){}
+  $('#gks').onclick=function(){
+    var key=$('#gk').value.trim();
+    if(!key)return alert('আগে Gemini API Key লিখুন।');
+    try{
+      localStorage.setItem(K.key,key);
+      if(localStorage.getItem(K.key)!==key)throw new Error('Key verification failed');
+      toast('Key এই ব্রাউজারে সেভ হয়েছে ✅')
+    }catch(e){alert('Key সেভ করা যায়নি। ব্রাউজারের site data/local storage অনুমতি চালু করে পেজটি আবার খুলুন।')}
+  };
+  $('#pdf').onchange=function(e){var f=e.target.files[0];if(f)processPdf(f)};
+  if(off)$('#pdf').disabled=true;
+  $('#gen').disabled=off;
+  $('#gen').onclick=function(){fromText($('#txt').value,+$('#nq').value)};
+  $('#blank').onclick=function(){draft={title:'',category:'',minutes:10,questions:[blankQ()],img:''};render()}
+}
+var steps=['PDF পড়া হচ্ছে...','প্রশ্ন ও তথ্য খোঁজা হচ্ছে...','সঠিক উত্তর যাচাই করা হচ্ছে...','ডিজিটাল কুইজ সাজানো হচ্ছে...'];
+function errMsg(e,txt){
+  if(e&&e.code==='na')return'Gemini API Key দেওয়া হয়নি। উপরের বক্সে Key বসিয়ে সেভ করুন।';
+  if(e&&e.code==='storage')return'ব্রাউজার Key পড়তে পারছে না। Site data/local storage অনুমতি চালু করে পেজটি আবার খুলুন।';
+  if(e&&e.code==='empty')return txt?'লেখা থেকে প্রশ্ন বানানো যায়নি।':'PDF থেকে কোনো প্রশ্ন তৈরি করা যায়নি।';
+  if(e&&e.code==='api'){
+    if(e.status===401)return'API Key গ্রহণ করা হয়নি। Google AI Studio থেকে Key যাচাই করুন।';
+    if(e.status===400)return'Gemini অনুরোধটি গ্রহণ করেনি: '+String(e.message||'PDF, মডেল বা API সেটিংস যাচাই করুন।').slice(0,240);
+    if(e.status===403)return'Google API অনুমতি দেয়নি। Key-এর API/referrer restriction ও Gemini API access যাচাই করুন।';
+    if(e.status===429)return'Gemini API-এর ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+    if(e.message)return'Gemini API ত্রুটি: '+String(e.message).slice(0,240);
+  }
+  if(e&&e.name==='TypeError')return'Google API-তে সংযোগ হয়নি। ইন্টারনেট, API Key-এর restriction এবং পেজটি HTTPS/localhost-এ খোলা আছে কিনা যাচাই করুন।';
+  return txt?'কুইজ বানানো ব্যর্থ হয়েছে।':'প্রসেসিং ব্যর্থ হয়েছে।'
+}
+var PDF_MAX_BYTES=14*1024*1024;
+async function processPdf(file){
+  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return alert('শুধু PDF ফাইল আপলোড করুন।');
+  if(!file.size)return alert('PDF ফাইলটি খালি। অন্য ফাইল নির্বাচন করুন।');
+  if(file.size>PDF_MAX_BYTES)return alert('PDF ফাইলটি ১৪ MB-এর বেশি। ছোট PDF নির্বাচন করুন।');
+  var si=0;
+  app.innerHTML='<div class="card loader"><div class="spin"></div><h2 id="st">'+steps[0]+'</h2><p class="mu">“'+esc(file.name)+'” পড়ে কুইজ বানানো হচ্ছে। কয়েক সেকেন্ড সময় লাগতে পারে।</p></div>';
+  var iv=setInterval(function(){si=(si+1)%steps.length;var e=$('#st');if(e)e.textContent=steps[si]},2200);
+  try{
+    var sample=await geminiShim();if(!sample)throw{code:'na'};
+    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর সব পৃষ্ঠা পড়ে বিষয়বস্তু থেকে ১০-১৫টি গুরুত্বপূর্ণ মানসম্মত MCQ কুইজ তৈরি করো। PDF-এ সরাসরি MCQ প্রশ্ন থাকলে সেগুলো হুবহু ব্যবহার করো; সঠিক উত্তর উল্লেখ না থাকলে তথ্যের ভিত্তিতে সেরা উত্তর নির্ধারণ করো। অন্য বিষয়বস্তু, অনুচ্ছেদ, টেবিল বা শব্দতালিকা থাকলে সেখান থেকে প্রশ্ন বানাও। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
+    var r=await sample.json(prompt,{documents:[file]});
+    var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
+    draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
+  }catch(e){
+    clearInterval(iv);
+    app.innerHTML='<div class="card"><h2>😕 '+errMsg(e)+'</h2><p class="mu">PDF-টি সঠিকভাবে খোলে কিনা দেখুন, অথবা অন্য PDF দিয়ে আবার চেষ্টা করুন। চাইলে হাতে লিখেও কুইজ বানাতে পারেন।</p><button class="p" id="bk">ফিরে যান</button> <button id="mn">✍️ ম্যানুয়ালি বানান</button></div>';
+    $('#bk').onclick=home;$('#mn').onclick=function(){draft={title:'',category:'',minutes:10,questions:[blankQ()],img:''};render()};return
+  }
+  clearInterval(iv);autosave();render()
+}
+var tsteps=['লেখাটি পড়া হচ্ছে...','মূল তথ্য খুঁজে বের করা হচ্ছে...','প্রশ্ন ও অপশন বানানো হচ্ছে...','সঠিক উত্তর যাচাই করা হচ্ছে...'];
+async function fromText(txt,n){
+  txt=txt.trim();if(txt.length<40)return alert('অন্তত কয়েক লাইনের লেখা দিন।');
+  var si=0;app.innerHTML='<div class="card loader"><div class="spin"></div><h2 id="st">'+tsteps[0]+'</h2><p class="mu">কয়েক সেকেন্ড সময় লাগতে পারে</p></div>';
+  var iv=setInterval(function(){si=(si+1)%tsteps.length;var e=$('#st');if(e)e.textContent=tsteps[si]},2200);
+  try{
+    var sample=await geminiShim();if(!sample)throw{code:'na'};
+    var prompt='নিচের লেখা থেকে ঠিক '+n+'টি MCQ বানাও। লেখার ভাষাতেই প্রশ্ন ও অপশন দাও। প্রশ্ন শুধু লেখার তথ্যের ওপর ভিত্তি করে হবে; প্রতিটিতে ৪টি অপশন, একটিই সঠিক, ভুল অপশনগুলো বিশ্বাসযোগ্য হবে; সঠিক উত্তরের অবস্থান এলোমেলো রাখো। অপশনে ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু JSON দাও: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।\n\nলেখা:\n'+txt.slice(0,12000);
+    var r=await sample.json(prompt,{});
+    var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
+    draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(3,Math.ceil(qs.length*0.75)),questions:qs,img:''}
+  }catch(e){
+    clearInterval(iv);
+    app.innerHTML='<div class="card"><h2>😕 '+errMsg(e,1)+'</h2><p class="mu">আবার চেষ্টা করুন বা লেখাটি একটু বড় ও স্পষ্ট করুন।</p><button class="p" id="bk">ফিরে যান</button></div>';$('#bk').onclick=home;return
+  }
+  clearInterval(iv);autosave();render()
+}
+/* ---------- অ্যাডমিন: এডিটর + Publish ---------- */
+function cleanQs(){
+  var qs=draft.questions.filter(function(q){return q.q.trim()&&q.o.filter(function(o){return o.trim()}).length>=2});
+  if(!qs.length){alert('অন্তত একটি প্রশ্ন ও ২টি অপশন দিন।');return null}
+  for(var k=0;k<qs.length;k++)if(!qs[k].o[qs[k].a].trim()){alert('প্রশ্ন '+bn(k+1)+'-এর সঠিক উত্তরের অপশনটি ফাঁকা।');return null}
+  return qs
+}
+function saveDraft(qs){
+  var a=lsGet(K.drafts,[]).filter(function(x){return x.id!==draft.id});
+  var id=draft.id||Date.now();
+  a.unshift({id:id,pubId:draft.pubId||'',title:draft.title.trim()||'নামহীন কুইজ',category:draft.category||'',minutes:draft.minutes,img:draft.img||'',questions:qs,date:new Date().toLocaleDateString('bn-BD')});
+  lsSet(K.drafts,a);return id
+}
+function editor(){
+  var cats=CFG.DEFAULT_CATEGORIES.slice();quizzes.forEach(function(z){if(cats.indexOf(z.category)<0)cats.push(z.category)});
+  var h='<div class="card"><h2>✏️ কুইজ এডিট করুন</h2>'+(draft.pubId?'<p class="badge adm">প্রকাশিত কুইজ এডিট করছেন — Update করলে সবার কাছে বদলে যাবে</p>':'')+(draft.img?'<img src="'+draft.img+'" alt="" style="max-height:110px;border-radius:10px;margin-bottom:8px;display:block">':'')+
+  '<div class="row"><div style="flex:3"><label class="l" for="ti">টপিকের নাম (Topic Title)</label><input type="text" id="ti" value="'+esc(draft.title)+'" placeholder="যেমন: শুদ্ধ বানান"></div>'+
+  '<div style="flex:2"><label class="l" for="ca">ক্যাটাগরি</label><input type="text" id="ca" list="cl" value="'+esc(draft.category)+'" placeholder="যেমন: বাংলা ব্যাকরণ"><datalist id="cl">'+cats.map(function(c){return'<option value="'+esc(c)+'">'}).join('')+'</datalist></div>'+
+  '<div style="flex:1"><label class="l" for="mi">সময় (মিনিট)</label><input type="number" id="mi" min="1" value="'+draft.minutes+'"></div></div></div>';
+  draft.questions.forEach(function(q,i){
+    h+='<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>';
+    q.o.forEach(function(o,j){h+='<div class="opt"><span class="k">'+L[j]+'</span><input type="text" class="ot" data-j="'+j+'" value="'+esc(o)+'" placeholder="অপশন '+L[j]+'"><label class="mu" style="white-space:nowrap"><input type="radio" name="a'+i+'" class="ra" data-j="'+j+'"'+(q.a===j?' checked':'')+'> সঠিক</label></div>'});
+    h+='</div>'
+  });
+  h+='<div class="row"><button id="addq">➕ প্রশ্ন যোগ করুন</button><button id="cancel">বাতিল</button><button id="sd">💾 ড্রাফট সেভ</button></div><div class="row" style="margin-top:10px"><button class="p" id="pb">🚀 '+(draft.pubId?'Update Published Quiz':'Publish to Student Menu')+'</button></div>';
+  app.innerHTML=h;
+  $('#ti').oninput=function(e){draft.title=e.target.value};$('#ca').oninput=function(e){draft.category=e.target.value};
+  $('#mi').oninput=function(e){draft.minutes=Math.max(1,+e.target.value||1)};
+  app.querySelectorAll('.q').forEach(function(el){
+    var i=+el.dataset.i,q=draft.questions[i];
+    el.querySelector('.qt').oninput=function(e){q.q=e.target.value};
+    el.querySelectorAll('.ot').forEach(function(x){x.oninput=function(e){q.o[+x.dataset.j]=e.target.value}});
+    el.querySelectorAll('.ra').forEach(function(x){x.onchange=function(){q.a=+x.dataset.j}});
+    el.querySelector('.del').onclick=function(){if(draft.questions.length>1){draft.questions.splice(i,1);editor()}}
+  });
+  $('#addq').onclick=function(){draft.questions.push(blankQ());editor();window.scrollTo(0,document.body.scrollHeight)};
+  $('#cancel').onclick=function(){draft=null;render()};
+  $('#sd').onclick=function(){var qs=cleanQs();if(!qs)return;draft.id=saveDraft(qs);toast('ড্রাফট সেভ হয়েছে ✅')};
+  $('#pb').onclick=async function(){
+    var qs=cleanQs();if(!qs)return;
+    if(!draft.title.trim())return alert('টপিকের নাম (Topic Title) দিন।');
+    if(!draft.category.trim())return alert('ক্যাটাগরি দিন।');
+    var btn=$('#pb'),old=btn.textContent;btn.disabled=true;btn.textContent='প্রকাশ হচ্ছে…';
+    draft.questions=qs;
+    try{
+      await publish(draft);
+      if(draft.id)lsSet(K.drafts,lsGet(K.drafts,[]).filter(function(x){return x.id!==draft.id}));
+      draft=null;view='pub';await sync();render();toast('Published ✅ — স্টুডেন্ট মেনুতে যোগ হয়েছে')
+    }catch(e){btn.disabled=false;btn.textContent=old;alert(failMsg(e))}
+  }
+}
+
+/* ---------- অ্যাডমিন: ড্রাফট ---------- */
+function drafts(){
+  var a=lsGet(K.drafts,[]);
+  if(!a.length){app.innerHTML='<div class="card" style="text-align:center"><h2>কোনো ড্রাফট নেই</h2><p class="mu">নতুন কুইজ বানালে এখানে জমা থাকবে, তারপর Publish করতে পারবেন।</p></div>';return}
+  var h='<p class="mu">📝 '+bn(a.length)+'টি ড্রাফট (শুধু এই ব্রাউজারে, স্টুডেন্টরা দেখে না)</p>';
+  a.forEach(function(z,i){h+='<div class="card item" data-i="'+i+'">'+(z.img?'<img class="thumb" src="'+z.img+'" alt="">':'<div class="thumb"></div>')+'<div class="grow"><b>'+esc(z.title)+'</b><div class="mu">'+(z.category?esc(z.category)+' • ':'')+bn(z.questions.length)+'টি প্রশ্ন • '+bn(z.minutes)+' মিনিট</div></div><button class="p pv">▶ দেখুন</button><button class="ed" aria-label="এডিট">✏️</button><button class="d rm" aria-label="মুছুন">🗑️</button></div>'});
+  app.innerHTML=h;
+  app.querySelectorAll('.item').forEach(function(el){
+    var i=+el.dataset.i;
+    el.querySelector('.pv').onclick=function(){start({id:'d'+a[i].id,title:a[i].title,category:a[i].category,minutes:a[i].minutes,questions:a[i].questions},'drafts')};
+    el.querySelector('.ed').onclick=function(){draft=JSON.parse(JSON.stringify(a[i]));draft.category=draft.category||'';view='new';render()};
+    el.querySelector('.rm').onclick=function(){if(confirm('এই ড্রাফট মুছে ফেলবেন?')){a.splice(i,1);lsSet(K.drafts,a);drafts()}}
+  })
+}
+
+/* ---------- অ্যাডমিন: প্রকাশিত টপিক ম্যানেজমেন্ট ---------- */
+function pubList(){
+  var h='<div class="card"><h2>☁️ ডেটাবেস অবস্থা</h2>'+(REMOTE?'<p class="mu" style="margin:0">Firebase সংযুক্ত — প্রকাশিত কুইজ সব কাস্টমারের মোবাইল/পিসিতে দেখা যাবে।</p>':'<p class="mu" style="margin:0">⚠️ <b>টেস্ট মোড:</b> কুইজ শুধু এই ব্রাউজারে প্রকাশ হচ্ছে। সব কাস্টমারকে দেখাতে ফাইলের শুরুতে <code>FIREBASE_DB_URL</code> বসান।</p>')+'</div>';
+  if(!quizzes.length)h+='<div class="card" style="text-align:center"><h2>এখনো কিছু প্রকাশ হয়নি</h2><p class="mu" style="margin:0">কুইজ বানিয়ে “Publish to Student Menu” চাপুন।</p></div>';
+  else{
+    h+='<p class="mu">📚 '+bn(quizzes.length)+'টি প্রকাশিত বিষয়</p>';
+    quizzes.forEach(function(z,i){h+='<div class="card item" data-i="'+i+'"><div class="grow"><b>'+esc(z.title)+'</b><div class="mu">'+esc(z.category)+' • '+bn(z.questions.length)+'টি প্রশ্ন • '+bn(z.minutes)+' মিনিট'+(z.date?' • '+esc(z.date):'')+'</div></div><button class="p pv">▶ দেখুন</button><button class="ed" aria-label="এডিট">✏️</button><button class="d rm" aria-label="মুছুন">🗑️</button></div>'})
+  }
+  app.innerHTML=h;
+  app.querySelectorAll('.item').forEach(function(el){
+    var z=quizzes[+el.dataset.i];
+    el.querySelector('.pv').onclick=function(){start(z,'pub')};
+    el.querySelector('.ed').onclick=function(){draft={pubId:z.id,title:z.title,category:z.category,minutes:z.minutes,questions:JSON.parse(JSON.stringify(z.questions)),img:''};view='new';render()};
+    el.querySelector('.rm').onclick=async function(){
+      if(!confirm('“'+z.title+'” স্টুডেন্ট মেনু থেকে মুছে ফেলবেন?'))return;
+      try{await unpublish(z.id);await sync();toast('মুছে ফেলা হয়েছে')}catch(e){alert(failMsg(e))}
+    }
+  })
+}
+
+/* ================= চালু ================= */
+try{if(sessionStorage.getItem(K.adm)==='1')admin=true}catch(e){}
+if(new URLSearchParams(location.search).get('admin')==='true'){if(CFG.ADMIN_URL_NEEDS_PASSWORD){if(!admin)setTimeout(openLogin,0)}else setAdmin()}
+view=admin?'new':'menu';
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('quiz-sw.js').catch(function(){})}
+render();status();sync();
+})();
+</script>
+</body>
+</html>

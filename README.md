@@ -10,12 +10,14 @@
 - ⏱ সময় ও সহজ/মধ্যম/কঠিন স্তর বেছে টাইপিং পরীক্ষা
 - Unicode ফন্ট সিলেক্টর এবং ANSI ফন্ট সতর্কতা
 - ANSI অনুশীলনের জন্য Sutonny MJ/TonnyBanglaMJ ডিভাইসে ইনস্টল থাকা দরকার; ANSI মোড শুধু টাইপের ঘরে প্রয়োগ হয়
-- ANSI যাচাইয়ের জন্য `assets/bijoy-ansi-converter.js` ফাইলটি `index৩.html`-এর পাশের `assets` ফোল্ডারে রাখতে হবে
+- ANSI যাচাইয়ের জন্য `assets/bijoy-ansi-converter.js` ফাইলটি `index.html`-এর পাশের `assets` ফোল্ডারে রাখতে হবে
 - Bijoy ANSI যাচাইয়ের কনভার্টারটি Naim Howlader-এর MIT-licensed `bijoy-unicode-converter`-এর mapping থেকে অভিযোজিত; attribution ও license: `assets/BIJOY-CONVERTER-NOTICE.txt`
-- প্রথমে মুয়িনের ছবি ও পরিচিতিসহ স্বাগত পৃষ্ঠা দেখায়
+- স্বাগত পৃষ্ঠার পর টাইপিং জোন বা কুইজ বেছে নেওয়ার পাতা দেখায়
+- কুইজ `quiz.html`-এ চলে; অফলাইন সাপোর্টের জন্য `quiz-sw.js` একই ফোল্ডারে রাখুন
+- কুইজের admin পাসওয়ার্ড `quiz.html`-এর `ADMIN_PASSWORD`-এ প্রকাশের আগে বদলান। এটি শুধু UI gate—ক্লায়েন্ট-সাইড পাসওয়ার্ড admin access নিরাপদে সীমাবদ্ধ করে না।
 
 ## চালানোর নিয়ম
-`index৩.html` ফাইলটি ব্রাউজারে খুললেই চলবে। কোনো ইনস্টলেশন লাগে না।
+`index.html` ফাইলটি ব্রাউজারে খুললেই চলবে। কোনো ইনস্টলেশন লাগে না।
 
 ## GitHub Pages
 Repository → Settings → Pages → Branch: `main` / root → Save।

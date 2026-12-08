@@ -62,6 +62,20 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 @media(max-width:390px){.welcome-footer span:last-child{display:none}.welcome-copy h1{font-size:2.9rem}}
 @media(max-height:700px) and (min-width:761px){.welcome-shell{min-height:0}.welcome-hero{padding:28px 4px 24px}.welcome-photo{height:390px}}
 @media(prefers-reduced-motion:reduce){.welcome-screen *, .welcome-screen *::before, .welcome-screen *::after{animation:none!important;transition:none!important}.welcome-button:hover{transform:none}}
+.choice-shell{justify-content:space-between}
+.choice-content{width:min(820px,100%);margin:auto;text-align:center;padding:clamp(28px,7vh,72px) 0}
+.choice-content h1{margin:14px 0;font-size:clamp(2rem,5vw,3.8rem);font-weight:600;letter-spacing:0}
+.choice-content>p{margin:0 auto 28px;color:#c2cec7}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mode-card{min-height:190px;padding:24px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;text-align:left;text-decoration:none;color:#f8f4e9;background:rgba(255,255,255,.055);border:1px solid rgba(210,183,120,.45);border-radius:14px;transition:background .2s,transform .2s,border-color .2s}
+.mode-card:hover{background:rgba(255,255,255,.11);border-color:#e0c58f;transform:translateY(-3px)}
+.mode-card:focus-visible,.welcome-back:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.mode-card .mode-icon{font-size:2rem}
+.mode-card strong{font-size:1.35rem}
+.mode-card .mode-desc{color:#c2cec7}
+.mode-card .mode-go{margin-top:8px;color:#e0c58f;font-weight:700}
+.welcome-back{margin-top:22px;border:0;background:transparent;color:#d6c9a9;text-decoration:underline}
+@media(max-width:600px){.choice-grid{grid-template-columns:1fr}.mode-card{min-height:150px;padding:20px}.choice-content{padding:24px 0}}
 @media(max-width:820px){.lw{grid-template-columns:1fr}#lL{max-height:260px}}
 @media(max-width:600px){.pass{font-size:1.2rem;line-height:1.8}}
 .hide{display:none}
@@ -395,6 +409,22 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 <div class="welcome-footer"><span>বাংলা ভাষার জন্য, ভালোবাসা দিয়ে</span><span>একটি শেখার অভিজ্ঞতা</span></div>
 </div>
 </section>
+<section class="welcome-screen hide" id="path-menu" aria-labelledby="path-title">
+<div class="welcome-shell choice-shell">
+<div class="welcome-nav"><div class="welcome-brand"><span class="welcome-brand-mark" aria-hidden="true">ম</span><span>Muin Type Zone</span></div><span>শিখুন · অনুশীলন · এগিয়ে যান</span></div>
+<div class="choice-content">
+<div class="welcome-kicker">আপনার পছন্দের শেখার জায়গা বেছে নিন</div>
+<h1 id="path-title">কোথা থেকে শুরু করবেন?</h1>
+<p>টাইপিং অনুশীলন করুন অথবা কুইজ দিয়ে নিজের জ্ঞান যাচাই করুন।</p>
+<div class="choice-grid">
+<button class="mode-card" id="enter-typing" type="button"><span class="mode-icon" aria-hidden="true">⌨️</span><strong>বাংলা টাইপিং জোন</strong><span class="mode-desc">অক্ষর শিখুন, অনুশীলন করুন এবং টাইপিং পরীক্ষা দিন।</span><span class="mode-go">টাইপিং জোনে যান →</span></button>
+<a class="mode-card" href="quiz.html"><span class="mode-icon" aria-hidden="true">📝</span><strong>কুইজ</strong><span class="mode-desc">বিভিন্ন বিষয়ের কুইজ খেলুন এবং ফলাফল দেখুন।</span><span class="mode-go">কুইজে যান →</span></a>
+</div>
+<button class="welcome-back" id="back-welcome" type="button">← স্বাগত পাতায় ফিরে যান</button>
+</div>
+<div class="welcome-footer"><span>বাংলা ভাষার জন্য, ভালোবাসা দিয়ে</span><span>একটি শেখার অভিজ্ঞতা</span></div>
+</div>
+</section>
 <main id="app" class="hide"><div class="w">
 <div class="top"><div class="top-title"><h1>⌨️ বাংলা টাইপ জোন</h1><button type="button" id="open-dl-top" class="on pc-software-button" style="font-weight:700"><img class="download-icon" src="assets/cloud-download.png" alt="" aria-hidden="true"> PC সফটওয়্যার (১০০৳)</button></div>
 <div class="top-controls"><button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="ডার্ক মোড চালু করুন"><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">ডার্ক মোড</span></button><div class="seg" id="lay"><button data-l="bijoy" class="on">বিজয় → Unicode</button><button data-l="ansi">Classic + Sutonny</button></div>
@@ -489,7 +519,9 @@ function typedText(text){return lay=='ansi'&&!hasUnicodeBangla(text)?convertBijo
 function applyFont(){const choice=$('#font-select').value,legacy=choice=='sutonny'||choice=='tonny',ansiMode=lay=='ansi';document.body.style.fontFamily=legacy?FONT_STACKS.default:(FONT_STACKS[choice]||FONT_STACKS.default);$('#app').classList.toggle('ansi-display',ansiMode);['li','gi','ti','wri','cri','sri','spi','practice-input'].forEach(id=>setFieldFont($('#'+id)));$('#font-warning').textContent=legacy&&!ansiMode?'ANSI ফন্ট শুধু Classic + Sutonny মোডে টাইপের ঘরে প্রয়োগ হয়।':'';$('#font-warning').classList.toggle('hide',!legacy||ansiMode)}
 function applyFontSize(){const size=$('#font-size-select').value+'pt';['li','gi','ti','wri','cri','sri','spi','tp','practice-input'].forEach(id=>$('#'+id).style.fontSize=size)}
 $('#font-select').addEventListener('change',applyFont);$('#font-size-select').addEventListener('change',applyFontSize);applyFont();applyFontSize();
-$('#enter-app').addEventListener('click',()=>{$('#welcome').classList.add('hide');$('#app').classList.remove('hide');$('#li').focus()});
+$('#enter-app').addEventListener('click',()=>{$('#welcome').classList.add('hide');$('#path-menu').classList.remove('hide')});
+$('#enter-typing').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#app').classList.remove('hide');$('#li').focus()});
+$('#back-welcome').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#welcome').classList.remove('hide')});
 const M={q:'ঙ',Q:'ং',w:'য',W:'য়',e:'ড',E:'ঢ',r:'প',R:'ফ',t:'ট',T:'ঠ',y:'চ',Y:'ছ',u:'জ',U:'ঝ',i:'হ',I:'ঞ',o:'গ',O:'ঘ',p:'ড়',P:'ঢ়',a:'ৃ',A:'A',s:'ু',S:'ূ',d:'ি',D:'ী',f:'া',F:'অ',g:'্',G:'।',h:'ব',H:'ভ',j:'ক',J:'খ',k:'ত',K:'থ',l:'দ',L:'ধ',z:'্র',Z:'্য',x:'ও',X:'ৗ',c:'ে',C:'ৈ',v:'র',V:'ল',b:'ন',B:'ণ',n:'স',N:'ষ',m:'ম',M:'শ','&':'ঁ','\\':'ৎ','|':'ঃ','0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
 // Physical key positions differ from the ANSI characters used for scoring.
 const BIJOY_KEYS={'অ':'F','আ':'f','ই':'d','ঈ':'D','উ':'s','ঊ':'S','ঋ':'A','এ':'c','ঐ':'C','ও':'x','ঔ':'X','ক':'j','খ':'J','গ':'o','ঘ':'O','ঙ':'q','চ':'y','ছ':'Y','জ':'u','ঝ':'U','ঞ':'I','ট':'t','ঠ':'T','ড':'e','ঢ':'E','ণ':'B','ত':'k','থ':'K','দ':'l','ধ':'L','ন':'b','প':'r','ফ':'R','ব':'h','ভ':'H','ম':'m','য':'w','র':'v','ল':'V','শ':'M','ষ':'N','স':'n','হ':'i','ড়':'p','ঢ়':'P','য়':'W','ৎ':'\\','ং':'Q','ঃ':'|','ঁ':'&','ৃ':'a','ু':'s','ূ':'S','ি':'d','ী':'D','া':'f','্':'g','ে':'c','ৈ':'C','ৗ':'X','্র':'z','্য':'Z'};
