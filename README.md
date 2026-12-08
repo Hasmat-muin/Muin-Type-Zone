@@ -21,3 +21,19 @@
 
 ## GitHub Pages
 Repository → Settings → Pages → Branch: `main` / root → Save।
+
+## কুইজ Firebase Rules
+`quiz.html`-এ কুইজের জন্য আলাদা `quiz-platform-af846` Firebase Realtime Database সংযুক্ত আছে; bKash-এর ডেটাবেস আলাদা। নতুন ডেটাবেসে Quiz publish/দেখাতে Firebase Console → Realtime Database → Rules-এ নিচের নিয়ম যোগ করতে হবে:
+
+```json
+{
+  "rules": {
+    "quizzes": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
+```
+
+এই উদাহরণে যে কেউ কুইজ যোগ, সম্পাদনা বা মুছতে পারে; এটি শুধু সাময়িক পরীক্ষার জন্য। পাবলিক ব্যবহারের আগে Firebase Authentication বা backend দিয়ে write access সুরক্ষিত করুন।
