@@ -510,7 +510,24 @@ async function geminiShim(){
   }}
 }
 function blankQ(){return{q:'',o:['','','',''],a:0}}
-function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:String(x.q||''),o:o.map(String),a:Math.max(0,Math.min(3,+x.answer||0))}})}
+function normalizeBanglaText(s){
+  return String(s==null?'':s)
+    .normalize('NFC')
+    .replace(/[\u200B-\u200D\uFEFF]/g,'')
+    .replace(/[ \t]+/g,' ')
+    .replace(/[।]\s+[।]/g,'।')
+    .trim()
+}
+function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:normalizeBanglaText(x.q),o:o.map(normalizeBanglaText),a:Math.max(0,Math.min(3,+x.answer||0))}})}
+async function proofreadGeneratedQuiz(sample,r,documents){
+  var q=normalizeBanglaText((r&&r.title||''));
+  var draft=JSON.stringify({title:q,questions:(r&&r.questions||[]).map(function(x){return{q:normalizeBanglaText(x.q),options:(x.options||[]).map(normalizeBanglaText),answer:+x.answer||0}})});
+  var prompt='তুমি একজন Bangla proofreading এবং বর্ণোচ্চারণ বিশেষজ্ঞ। সংযুক্ত PDF-এর মূল লেখা এবং নিচের draft JSON দুইটি তুলনা করো। প্রশ্ন ও অপশন থেকে ভুল বানান, ভুল যুক্তবর্ণ, অচেনা অক্ষর, ভাঙা শব্দ, OCR/encoding ত্রুটি এবং অনাবশ্যক শব্দ বাদ দিয়ে শুদ্ধ বাংলায় সংশোধন করো। অর্থ পরিবর্তন কোরো না, কোনো প্রশ্ন মুছবে না বা নতুন প্রশ্ন যোগ করবে না, প্রশ্নের PDF ক্রম ও মোট সংখ্যা ঠিক রাখবে। options-এর সঠিক উত্তর একই থাকবে এবং answer index একেবারে অপরিবর্তিত রাখবে। options-এর ক্রমও বদলাবে না। শুধুমাত্র এই JSON format দাও; অন্য কোনো prose দিও না:\n'+draft.slice(0,60000);
+  var corrected=await sample.json(prompt,{documents:documents||[]});
+  if(!corrected||!Array.isArray(corrected.questions)||!corrected.questions.length)return r;
+  if(corrected.questions.length!==((r&&r.questions)||[]).length)return r;
+  return corrected
+}
 function autosave(){var a=lsGet(K.drafts,[]);draft.id=Date.now();draft.date=new Date().toLocaleDateString('bn-BD');a.unshift(JSON.parse(JSON.stringify(draft)));lsSet(K.drafts,a)}
 
 /* ---------- অ্যাডমিন: নতুন কুইজ (PDF / লেখা / ম্যানুয়াল) ---------- */
@@ -567,8 +584,11 @@ async function processPdf(file){
     var sample=await geminiShim();if(!sample)throw{code:'na'};
     var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে—১০ নম্বর আগে, ১১ নম্বর পরে; শিরোনাম, পৃষ্ঠা বা তালিকার উল্লিখিত সিরিয়াল অনুযায়ী সম্পূর্ণ ক্রমানুসারে রাখবে। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
     var r=await sample.json(prompt,{documents:[file]});
+    try{
+      r=await proofreadGeneratedQuiz(sample,r,[file])
+    }catch(e){}
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
-    draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
+    draft={title:normalizeBanglaText(r.title||'নতুন কুইজ'),category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
   }catch(e){
     clearInterval(iv);
     app.innerHTML='<div class="card"><h2>😕 '+errMsg(e)+'</h2><p class="mu">PDF-টি সঠিকভাবে খোলে কিনা দেখুন, অথবা অন্য PDF দিয়ে আবার চেষ্টা করুন। চাইলে হাতে লিখেও কুইজ বানাতে পারেন।</p><button class="p" id="bk">ফিরে যান</button> <button id="mn">✍️ ম্যানুয়ালি বানান</button></div>';
@@ -585,9 +605,12 @@ async function fromText(txt,n){
     var sample=await geminiShim();if(!sample)throw{code:'na'};
     var prompt='নিচের লেখা থেকে ঠিক '+n+'টি MCQ বানাও। লেখার ভাষাতেই প্রশ্ন ও অপশন দাও। প্রশ্ন শুধু লেখার তথ্যের ওপর ভিত্তি করে হবে; প্রতিটিতে ৪টি অপশন, একটিই সঠিক, ভুল অপশনগুলো বিশ্বাসযোগ্য হবে; সঠিক উত্তরের অবস্থান এলোমেলো রাখো। অপশনে ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু JSON দাও: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।\n\nলেখা:\n'+txt.slice(0,12000);
     var r=await sample.json(prompt,{});
+    try{
+      r=await proofreadGeneratedQuiz(sample,r,[])
+    }catch(e){}
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
     if(qs.length!==n)throw{code:'incomplete',expected:n,actual:qs.length};
-    draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(3,Math.ceil(qs.length*0.75)),questions:qs,img:''}
+    draft={title:normalizeBanglaText(r.title||'নতুন কুইজ'),category:'',minutes:Math.max(3,Math.ceil(qs.length*0.75)),questions:qs,img:''}
   }catch(e){
     clearInterval(iv);
     app.innerHTML='<div class="card"><h2>😕 '+errMsg(e,1)+'</h2><p class="mu">আবার চেষ্টা করুন বা লেখাটি একটু বড় ও স্পষ্ট করুন।</p><button class="p" id="bk">ফিরে যান</button></div>';$('#bk').onclick=home;return
