@@ -375,6 +375,18 @@ function drawTopics(){
   var el=$('#list');if(!el)return;
   var t=term.trim().toLowerCase();
   var l=quizzes.filter(function(z){return z.category===selectedCategory&&(!t||z.title.toLowerCase().indexOf(t)>-1)});
+  l.sort(function(a,b){
+    function leadingNumber(title){
+      var match=String(title).trim().match(/^([0-9০-৯]+)/);
+      if(!match)return null;
+      return parseInt(match[1].replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d))}),10)
+    }
+    var an=leadingNumber(a.title),bn=leadingNumber(b.title);
+    if(an!==null&&bn!==null&&an!==bn)return an-bn;
+    if(an!==null&&bn===null)return -1;
+    if(an===null&&bn!==null)return 1;
+    return a.title.localeCompare(b.title,'bn',{numeric:true})
+  });
   if(!l.length){
     el.innerHTML='<div class="card" style="text-align:center"><h2>'+(t?'কোনো টপিক পাওয়া যায়নি':'এই বিষয়ে এখনো কোনো টপিক নেই')+'</h2><p class="mu" style="margin:0">'+(t?'অন্য শব্দ দিয়ে খুঁজুন।':'অ্যাডমিন নতুন টপিক প্রকাশ করলে এখানে দেখতে পাবেন।')+'</p></div>';
     return
@@ -405,9 +417,7 @@ function drawSelectedQuiz(){
 function start(z,back,count){
   var questions=z.questions;
   if(count&&count<questions.length){
-    questions=questions.slice();
-    for(var i=questions.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=questions[i];questions[i]=questions[j];questions[j]=tmp}
-    questions=questions.slice(0,count)
+    questions=z.questions.slice(0,count)
   }
   var selected=Object.assign({},z,{questions:questions});
   sess={z:selected,source:z,questionCount:questions.length,ans:questions.map(function(){return-1}),idx:0,mode:'one',left:z.minutes*60,back:back||'menu'};
@@ -555,7 +565,7 @@ async function processPdf(file){
   var iv=setInterval(function(){si=(si+1)%steps.length;var e=$('#st');if(e)e.textContent=steps[si]},2200);
   try{
     var sample=await geminiShim();if(!sample)throw{code:'na'};
-    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
+    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে—১০ নম্বর আগে, ১১ নম্বর পরে; শিরোনাম, পৃষ্ঠা বা তালিকার উল্লিখিত সিরিয়াল অনুযায়ী সম্পূর্ণ ক্রমানুসারে রাখবে। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
     var r=await sample.json(prompt,{documents:[file]});
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
     draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
