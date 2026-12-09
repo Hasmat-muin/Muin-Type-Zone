@@ -56,10 +56,33 @@ label.l{font-size:.85rem;color:var(--mu);display:block;margin:6px 0 2px}
 .err{color:var(--no);font-size:.9rem;min-height:1.3em;margin:6px 0}
 /* সূচিপত্র */
 .cat{margin:18px 0 8px;display:flex;align-items:baseline;gap:8px}
-.topic{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px;padding:13px 16px;font-weight:500}
-.topic .tt{display:flex;flex-direction:column;min-width:0}.topic b{font-weight:700}
-.topic .go{width:34px;height:34px;border-radius:50%;background:var(--pr);color:var(--pt);display:grid;place-items:center;flex:none;font-size:.8rem}
-.topic:hover{border-color:var(--pr)}
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.quiz-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 5px 16px rgba(15,107,87,.045);transition:transform .18s,border-color .18s}
+.quiz-card:hover{border-color:var(--pr);transform:translateY(-2px)}
+.quiz-card h3{margin:0 0 4px;font-size:1.04rem}
+.quiz-meta{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}
+.quiz-meta span{background:var(--pr2);color:var(--pr);border-radius:99px;padding:3px 9px;font-size:.8rem;font-weight:600}
+.quiz-actions{display:flex;align-items:end;gap:10px}
+.quiz-actions label{flex:1}
+.quiz-actions select{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.quiz-actions button{flex:1}
+.student-hero{background:linear-gradient(135deg,var(--pr2),var(--card) 72%);border-color:var(--bd)}
+.student-hero h2{font-size:1.25rem}
+.student-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.student-tile{width:100%;min-height:132px;padding:18px;text-align:left;justify-content:space-between;border-radius:18px;background:var(--card);transition:transform .18s,border-color .18s,box-shadow .18s}
+.student-tile:hover{transform:translateY(-2px);border-color:var(--pr);box-shadow:0 8px 20px rgba(15,107,87,.09)}
+.student-tile-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.student-tile-icon{font-size:1.45rem;margin-bottom:3px}
+.student-tile-title{font-size:1.05rem;font-weight:700}
+.student-tile-meta{color:var(--mu);font-size:.86rem;font-weight:500}
+.student-arrow{width:34px;height:34px;border-radius:50%;background:var(--pr2);color:var(--pr);display:grid;place-items:center;flex:none}
+.student-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;color:var(--mu);font-size:.9rem}
+.student-crumb button{padding:5px 10px}
+.student-detail{max-width:560px;margin:0 auto}
+.student-detail .quiz-meta{margin:14px 0 20px}
+.student-detail .quiz-actions{align-items:end}
+.student-detail .quiz-actions button{flex:none;min-width:145px}
+.step-note{margin-top:8px}
 footer{text-align:center;margin:26px 0 6px}
 .lk{border:0;background:transparent;color:var(--mu);font-size:.82rem;font-weight:500;padding:6px 10px;text-decoration:underline}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:50}
@@ -77,7 +100,7 @@ footer{text-align:center;margin:26px 0 6px}
 <div class="hr"><a class="home-link" href="index.html">🏠 মূল পাতা</a><span id="adb" class="badge adm hide">Admin Mode</span><button id="lo" class="sm hide">Logout</button><span id="net" class="badge on"><i></i><span>অনলাইন</span></span></div>
 </header>
 <nav id="tabs" class="tabs hide">
-<button data-v="new">➕ নতুন কুইজ</button><button data-v="drafts">📝 ড্রাফট</button><button data-v="pub">📚 প্রকাশিত</button><button data-v="menu">👁️ স্টুডেন্ট ভিউ</button>
+<button data-v="new">➕ নতুন কুইজ</button><button data-v="drafts">📝 ড্রাফট</button><button data-v="pub">📚 প্রকাশিত</button><button data-v="categories">🏷️ ক্যাটাগরি</button><button data-v="menu">👁️ স্টুডেন্ট ভিউ</button>
 </nav>
 <main id="app"></main>
 <footer><button id="al" class="lk">Admin Login</button></footer>
@@ -99,13 +122,14 @@ var CFG={
   // ফাঁকা রাখলে "টেস্ট মোড" চলবে: কুইজ শুধু এই ব্রাউজারের localStorage-এ প্রকাশ হবে (অন্য ডিভাইসে দেখা যাবে না)।
   FIREBASE_DB_URL:'https://quiz-platform-af846-default-rtdb.asia-southeast1.firebasedatabase.app',
   DB_NODE:'quizzes',
+  DB_CATEGORIES_NODE:'quizzes/_categories',
   ADMIN_PASSWORD:'1234', // প্রকাশের আগে নিজের পাসওয়ার্ড বদলান।
   // এটি শুধু UI gate; client-side পাসওয়ার্ড দিয়ে admin access নিরাপদে সীমাবদ্ধ করা যায় না।
   ADMIN_URL_NEEDS_PASSWORD:true,
   GEMINI_MODELS:['gemini-3.8-flash'],
   DEFAULT_CATEGORIES:['বাংলা ব্যাকরণ','সাধারণ জ্ঞান','গণিত','ইংরেজি','বিজ্ঞান']
 };
-var K={key:'gemini_key_v1',cache:'qp_cache_v1',shared:'qp_shared_v1',drafts:'qp_drafts_v1',adm:'qp_admin_v1'};
+var K={key:'gemini_key_v1',cache:'qp_cache_v1',shared:'qp_shared_v1',drafts:'qp_drafts_v1',adm:'qp_admin_v1',categories:'qp_categories_v1'};
 var REMOTE=!!String(CFG.FIREBASE_DB_URL).trim();
 
 /* ================= সাধারণ হেল্পার ================= */
@@ -158,8 +182,36 @@ function failMsg(e){
 }
 
 /* ================= স্টেট ================= */
-var app=$('#app'),admin=false,view='menu',draft=null,sess=null,tm=null,term='',synced=null,lastSync=0;
+var app=$('#app'),admin=false,view='menu',draft=null,sess=null,tm=null,term='',studentStep='categories',selectedCategory='',selectedQuizId='',synced=null,lastSync=0,categoriesError='';
 var quizzes=normList(REMOTE?(lsGet(K.cache,{}).map||{}):lsGet(K.shared,{}));
+var savedCategories=normalizeCategories(lsGet(K.categories,[]));
+
+function normalizeCategories(raw){
+  return toArr(raw).map(function(c){return String(c||'').trim()}).filter(function(c,i,a){return c&&a.indexOf(c)===i})
+}
+function categoryNames(){
+  var out=CFG.DEFAULT_CATEGORIES.slice();
+  savedCategories.concat(quizzes.map(function(z){return z.category})).forEach(function(c){if(c&&out.indexOf(c)<0)out.push(c)});
+  return out.sort(function(a,b){return a.localeCompare(b,'bn')})
+}
+function categoriesUrl(){return String(CFG.FIREBASE_DB_URL).trim().replace(/\/+$/,'')+'/'+CFG.DB_CATEGORIES_NODE+'.json'}
+async function syncCategories(){
+  try{
+    var raw=REMOTE?await jf(categoriesUrl()):lsGet(K.categories,[]);
+    savedCategories=normalizeCategories(raw);
+    lsSet(K.categories,savedCategories);
+    categoriesError=''
+  }catch(e){categoriesError=failMsg(e)}
+  if(view==='categories')render()
+}
+async function saveCategories(list){
+  var next=normalizeCategories(list);
+  if(REMOTE)await jf(categoriesUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
+  savedCategories=next;
+  if(!REMOTE)lsSet(K.categories,next);
+  else lsSet(K.categories,next);
+  categoriesError=''
+}
 
 async function sync(){
   try{
@@ -168,7 +220,7 @@ async function sync(){
     lsSet(K.cache,{ts:Date.now(),map:toMap(quizzes)});
     lastSync=Date.now();synced=true
   }catch(e){synced=false}
-  if(view==='menu')drawList();else if(view==='pub')render();
+  if(view==='menu')menu();else if(view==='pub'||view==='categories')render();
   status()
 }
 function status(){
@@ -216,37 +268,89 @@ function render(){
   if(view==='new')return draft?editor():home();
   if(view==='drafts')return drafts();
   if(view==='pub')return pubList()
+  if(view==='categories')return categoryManager()
 }
 
 /* ================= স্টুডেন্ট: সূচিপত্র ================= */
 function menu(){
-  app.innerHTML='<div class="card"><h2>পরীক্ষার সূচিপত্র</h2><p class="mu" style="margin:0 0 10px">একটি বিষয়ে ক্লিক করুন, সঙ্গে সঙ্গে পরীক্ষা শুরু হবে।</p><input type="search" id="sr" placeholder="🔍 বিষয় বা ক্যাটাগরি খুঁজুন" value="'+esc(term)+'" aria-label="খুঁজুন"><p class="mu" id="sync" style="margin:8px 0 0"></p></div><div id="list"></div>';
-  $('#sr').oninput=function(e){term=e.target.value;drawList()};
-  drawList();status()
+  if(studentStep==='detail')return drawSelectedQuiz();
+  var topics=studentStep==='topics';
+  app.innerHTML='<div class="card student-hero">'+(topics?'<div class="student-crumb"><button class="sm" id="all-categories">← সব বিষয়</button><span>›</span><b>'+esc(selectedCategory)+'</b></div>':'')+
+    '<h2>'+(topics?'📖 '+esc(selectedCategory)+' — টপিক বেছে নিন':'📚 কোন বিষয়ে পরীক্ষা দিতে চান?')+'</h2>'+
+    '<p class="mu" style="margin:0 0 10px">'+(topics?'এই বিষয়ের যে টপিকটি অনুশীলন করতে চান সেটি বেছে নিন।':'প্রথমে বিষয় বেছে নিন, তারপর অধ্যায়/টপিক থেকে পরীক্ষা শুরু করুন।')+'</p>'+
+    '<input type="search" id="sr" placeholder="'+(topics?'🔍 টপিক খুঁজুন':'🔍 বিষয় খুঁজুন')+'" value="'+esc(term)+'" aria-label="'+(topics?'টপিক খুঁজুন':'বিষয় খুঁজুন')+'"><p class="mu" id="sync" style="margin:8px 0 0"></p></div><div id="list"></div>';
+  $('#sr').oninput=function(e){term=e.target.value;if(topics)drawTopics();else drawCategories()};
+  if(topics)$('#all-categories').onclick=function(){studentStep='categories';selectedCategory='';term='';menu()};
+  if(topics)drawTopics();else drawCategories();
+  status()
 }
-function drawList(){
+function categoryIcon(category){
+  if(category.indexOf('বাংলা')>-1)return'📖';
+  if(category.indexOf('গণিত')>-1)return'➗';
+  if(category.indexOf('বিজ্ঞান')>-1)return'🧪';
+  if(category.indexOf('ইংরেজি')>-1)return'🔤';
+  if(category.indexOf('সাধারণ জ্ঞান')>-1)return'🌍';
+  return'📚'
+}
+function drawCategories(){
   var el=$('#list');if(!el)return;
   var t=term.trim().toLowerCase();
-  var l=quizzes.filter(function(z){return!t||(z.title+' '+z.category).toLowerCase().indexOf(t)>-1});
-  if(!l.length){
-    el.innerHTML='<div class="card" style="text-align:center"><h2>'+(quizzes.length?'কোনো বিষয় পাওয়া যায়নি':'এখনো কোনো কুইজ নেই')+'</h2><p class="mu" style="margin:0">'+(quizzes.length?'অন্য শব্দ দিয়ে খুঁজুন।':(navigator.onLine?'নতুন বিষয় যোগ হলে এখানে দেখা যাবে।':'ইন্টারনেট চালু করে একবার পেজটি খুলুন, তাহলে কুইজগুলো এই ডিভাইসে সংরক্ষিত হবে।'))+'</p></div>';
+  var cats=categoryNames().filter(function(c){return quizzes.some(function(z){return z.category===c})&&(!t||c.toLowerCase().indexOf(t)>-1)});
+  if(!cats.length){
+    el.innerHTML='<div class="card" style="text-align:center"><h2>'+(quizzes.length?'কোনো বিষয় পাওয়া যায়নি':'এখনো কোনো বিষয় যোগ করা হয়নি')+'</h2><p class="mu" style="margin:0">'+(quizzes.length?'অন্য বিষয়ের নাম দিয়ে খুঁজুন।':(navigator.onLine?'অ্যাডমিন নতুন বিষয় প্রকাশ করলে এখানে দেখতে পাবেন।':'ইন্টারনেট চালু করে আবার চেষ্টা করুন।'))+'</p></div>';
     return
   }
-  var g={},cats=[];
-  l.forEach(function(z){if(!g[z.category]){g[z.category]=[];cats.push(z.category)}g[z.category].push(z)});
-  cats.sort(function(a,b){return a.localeCompare(b,'bn')});
-  var h='';
+  var h='<div class="student-grid">';
   cats.forEach(function(c){
-    h+='<div class="cat"><h3>'+esc(c)+'</h3><span class="mu">'+bn(g[c].length)+'টি বিষয়</span></div>';
-    g[c].forEach(function(z){h+='<button class="topic" data-id="'+esc(z.id)+'"><span class="tt"><b>'+esc(z.title)+'</b><span class="mu">'+bn(z.questions.length)+'টি প্রশ্ন • '+bn(z.minutes)+' মিনিট</span></span><span class="go" aria-hidden="true">▶</span></button>'})
+    var count=quizzes.filter(function(z){return z.category===c}).length;
+    h+='<button class="student-tile category-open" data-category="'+esc(c)+'"><span class="student-tile-main"><span class="student-tile-icon" aria-hidden="true">'+categoryIcon(c)+'</span><span class="student-tile-title">'+esc(c)+'</span><span class="student-tile-meta">'+bn(count)+'টি টপিক</span></span><span class="student-arrow" aria-hidden="true">→</span></button>'
   });
-  el.innerHTML=h;
-  el.onclick=function(e){var b=e.target.closest('.topic');if(!b)return;var z=quizzes.filter(function(x){return x.id===b.dataset.id})[0];if(z)start(z,'menu')}
+  el.innerHTML=h+'</div>';
+  el.onclick=function(e){
+    var b=e.target.closest('.category-open');if(!b)return;
+    selectedCategory=b.dataset.category;selectedQuizId='';studentStep='topics';term='';menu();window.scrollTo(0,0)
+  }
+}
+function drawTopics(){
+  var el=$('#list');if(!el)return;
+  var t=term.trim().toLowerCase();
+  var l=quizzes.filter(function(z){return z.category===selectedCategory&&(!t||z.title.toLowerCase().indexOf(t)>-1)});
+  if(!l.length){
+    el.innerHTML='<div class="card" style="text-align:center"><h2>'+(t?'কোনো টপিক পাওয়া যায়নি':'এই বিষয়ে এখনো কোনো টপিক নেই')+'</h2><p class="mu" style="margin:0">'+(t?'অন্য শব্দ দিয়ে খুঁজুন।':'অ্যাডমিন নতুন টপিক প্রকাশ করলে এখানে দেখতে পাবেন।')+'</p></div>';
+    return
+  }
+  var h='<div class="student-grid">';
+  l.forEach(function(z){
+    h+='<button class="student-tile topic-open" data-id="'+esc(z.id)+'"><span class="student-tile-main"><span class="student-tile-icon" aria-hidden="true">📝</span><span class="student-tile-title">'+esc(z.title)+'</span><span class="student-tile-meta">'+bn(z.questions.length)+'টি প্রশ্ন · '+bn(z.minutes)+' মিনিট</span></span><span class="student-arrow" aria-hidden="true">→</span></button>'
+  });
+  el.innerHTML=h+'</div>';
+  el.onclick=function(e){
+    var b=e.target.closest('.topic-open');if(!b)return;
+    selectedQuizId=b.dataset.id;studentStep='detail';term='';menu();window.scrollTo(0,0)
+  }
+}
+function drawSelectedQuiz(){
+  var z=quizzes.filter(function(x){return x.id===selectedQuizId})[0];
+  if(!z){studentStep=selectedCategory?'topics':'categories';menu();return}
+  app.innerHTML='<div class="student-detail"><div class="student-crumb"><button class="sm" id="back-categories">সব বিষয়</button><span>›</span><button class="sm" id="back-topics">'+esc(selectedCategory)+'</button><span>›</span><b>'+esc(z.title)+'</b></div>'+
+    '<section class="card"><div class="student-tile-icon" aria-hidden="true">📝</div><h2>'+esc(z.title)+'</h2><p class="mu" style="margin:0">কতটি প্রশ্নে পরীক্ষা দেবেন তা বেছে নিন। কম প্রশ্ন বাছলে টপিক থেকে দৈবভাবে প্রশ্ন নেওয়া হবে।</p>'+
+    '<div class="quiz-meta"><span>'+esc(z.category)+'</span><span>মোট '+bn(z.questions.length)+'টি প্রশ্ন</span><span>⏱ '+bn(z.minutes)+' মিনিট</span></div>'+
+    '<div class="quiz-actions"><label class="mu" for="selected-question-count">পরীক্ষার প্রশ্নসংখ্যা<select id="selected-question-count">'+Array.from({length:z.questions.length},function(_,i){var n=i+1;return'<option value="'+n+'"'+(n===z.questions.length?' selected':'')+'>'+bn(n)+'টি প্রশ্ন</option>'}).join('')+'</select></label><button class="p" id="begin-exam">▶ পরীক্ষা শুরু</button></div></section></div>';
+  $('#back-categories').onclick=function(){studentStep='categories';selectedCategory='';selectedQuizId='';term='';menu()};
+  $('#back-topics').onclick=function(){studentStep='topics';selectedQuizId='';term='';menu()};
+  $('#begin-exam').onclick=function(){start(z,'menu',+$('#selected-question-count').value)}
 }
 
 /* ================= পরীক্ষা ================= */
-function start(z,back){
-  sess={z:z,ans:z.questions.map(function(){return-1}),idx:0,mode:'one',left:z.minutes*60,back:back||'menu'};
+function start(z,back,count){
+  var questions=z.questions;
+  if(count&&count<questions.length){
+    questions=questions.slice();
+    for(var i=questions.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=questions[i];questions[i]=questions[j];questions[j]=tmp}
+    questions=questions.slice(0,count)
+  }
+  var selected=Object.assign({},z,{questions:questions});
+  sess={z:selected,source:z,questionCount:questions.length,ans:questions.map(function(){return-1}),idx:0,mode:'one',left:z.minutes*60,back:back||'menu'};
   view='take';clearInterval(tm);
   tm=setInterval(function(){if(!sess)return;sess.left--;var e=$('#tt');if(e)e.textContent=fmt(sess.left);if(sess.left<=0)finish()},1000);
   render();window.scrollTo(0,0)
@@ -285,7 +389,7 @@ function result(){
   var back=sess.back;
   h+='<div class="row"><button class="p" id="ag">🔁 আবার দিন</button><button id="bk">'+(back==='menu'?'📚 সূচিপত্র':'← ফিরে যান')+'</button></div>';
   app.innerHTML=h;
-  $('#ag').onclick=function(){start(z,back)};
+  $('#ag').onclick=function(){start(sess.source||z,back,sess.questionCount)};
   $('#bk').onclick=function(){stop();view=back;render()};
   window.scrollTo(0,0)
 }
@@ -348,6 +452,7 @@ function errMsg(e,txt){
   if(e&&e.code==='na')return'Gemini API Key দেওয়া হয়নি। উপরের বক্সে Key বসিয়ে সেভ করুন।';
   if(e&&e.code==='storage')return'ব্রাউজার Key পড়তে পারছে না। Site data/local storage অনুমতি চালু করে পেজটি আবার খুলুন।';
   if(e&&e.code==='empty')return txt?'লেখা থেকে প্রশ্ন বানানো যায়নি।':'PDF থেকে কোনো প্রশ্ন তৈরি করা যায়নি।';
+  if(e&&e.code==='incomplete')return'AI ঠিক '+bn(e.expected)+'টি প্রশ্ন তৈরি করেনি (তৈরি হয়েছে '+bn(e.actual)+'টি)। আবার চেষ্টা করুন বা প্রশ্নের সংখ্যা কমান।';
   if(e&&e.code==='api'){
     if(e.status===401)return'API Key গ্রহণ করা হয়নি। Google AI Studio থেকে Key যাচাই করুন।';
     if(e.status===400)return'Gemini অনুরোধটি গ্রহণ করেনি: '+String(e.message||'PDF, মডেল বা API সেটিংস যাচাই করুন।').slice(0,240);
@@ -368,7 +473,7 @@ async function processPdf(file){
   var iv=setInterval(function(){si=(si+1)%steps.length;var e=$('#st');if(e)e.textContent=steps[si]},2200);
   try{
     var sample=await geminiShim();if(!sample)throw{code:'na'};
-    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর সব পৃষ্ঠা পড়ে বিষয়বস্তু থেকে ১০-১৫টি গুরুত্বপূর্ণ মানসম্মত MCQ কুইজ তৈরি করো। PDF-এ সরাসরি MCQ প্রশ্ন থাকলে সেগুলো হুবহু ব্যবহার করো; সঠিক উত্তর উল্লেখ না থাকলে তথ্যের ভিত্তিতে সেরা উত্তর নির্ধারণ করো। অন্য বিষয়বস্তু, অনুচ্ছেদ, টেবিল বা শব্দতালিকা থাকলে সেখান থেকে প্রশ্ন বানাও। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
+    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
     var r=await sample.json(prompt,{documents:[file]});
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
     draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
@@ -389,6 +494,7 @@ async function fromText(txt,n){
     var prompt='নিচের লেখা থেকে ঠিক '+n+'টি MCQ বানাও। লেখার ভাষাতেই প্রশ্ন ও অপশন দাও। প্রশ্ন শুধু লেখার তথ্যের ওপর ভিত্তি করে হবে; প্রতিটিতে ৪টি অপশন, একটিই সঠিক, ভুল অপশনগুলো বিশ্বাসযোগ্য হবে; সঠিক উত্তরের অবস্থান এলোমেলো রাখো। অপশনে ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু JSON দাও: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।\n\nলেখা:\n'+txt.slice(0,12000);
     var r=await sample.json(prompt,{});
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
+    if(qs.length!==n)throw{code:'incomplete',expected:n,actual:qs.length};
     draft={title:r.title||'নতুন কুইজ',category:'',minutes:Math.max(3,Math.ceil(qs.length*0.75)),questions:qs,img:''}
   }catch(e){
     clearInterval(iv);
@@ -410,7 +516,7 @@ function saveDraft(qs){
   lsSet(K.drafts,a);return id
 }
 function editor(){
-  var cats=CFG.DEFAULT_CATEGORIES.slice();quizzes.forEach(function(z){if(cats.indexOf(z.category)<0)cats.push(z.category)});
+  var cats=categoryNames();
   var h='<div class="card"><h2>✏️ কুইজ এডিট করুন</h2>'+(draft.pubId?'<p class="badge adm">প্রকাশিত কুইজ এডিট করছেন — Update করলে সবার কাছে বদলে যাবে</p>':'')+(draft.img?'<img src="'+draft.img+'" alt="" style="max-height:110px;border-radius:10px;margin-bottom:8px;display:block">':'')+
   '<div class="row"><div style="flex:3"><label class="l" for="ti">টপিকের নাম (Topic Title)</label><input type="text" id="ti" value="'+esc(draft.title)+'" placeholder="যেমন: শুদ্ধ বানান"></div>'+
   '<div style="flex:2"><label class="l" for="ca">ক্যাটাগরি</label><input type="text" id="ca" list="cl" value="'+esc(draft.category)+'" placeholder="যেমন: বাংলা ব্যাকরণ"><datalist id="cl">'+cats.map(function(c){return'<option value="'+esc(c)+'">'}).join('')+'</datalist></div>'+
@@ -483,12 +589,44 @@ function pubList(){
   })
 }
 
+/* ---------- অ্যাডমিন: ক্যাটাগরি ম্যানেজমেন্ট ---------- */
+function categoryManager(){
+  var names=categoryNames();
+  var h='<div class="card"><h2>🏷️ ক্যাটাগরি তৈরি ও পরিচালনা</h2><p class="mu">বিষয়গুলো সাজিয়ে রাখতে নতুন ক্যাটাগরি যোগ করুন। স্টুডেন্টরা এই ক্যাটাগরি অনুযায়ী বিষয় খুঁজে পাবে।</p>'+
+  '<div class="row"><div><label class="l" for="new-category">নতুন ক্যাটাগরির নাম</label><input type="text" id="new-category" maxlength="60" placeholder="যেমন: বিসিএস বাংলা"></div><button class="p" id="add-category" style="align-self:end">➕ ক্যাটাগরি যোগ</button></div>'+
+  (categoriesError?'<p class="err" role="alert">'+esc(categoriesError)+' ক্যাটাগরি সংরক্ষণ করতে Firebase Rules-এ quizzes node-এর read/write অনুমতি আছে কিনা দেখুন।</p>':'')+
+  '<p class="mu" style="margin:14px 0 6px">বর্তমান ক্যাটাগরি: '+bn(names.length)+'টি</p></div>';
+  names.forEach(function(c){
+    var used=quizzes.some(function(z){return z.category===c});
+    h+='<div class="card item"><div class="grow"><b>'+esc(c)+'</b><div class="mu">'+(used?bn(quizzes.filter(function(z){return z.category===c}).length)+'টি প্রকাশিত বিষয়':'এখনো কোনো প্রকাশিত বিষয় নেই')+'</div></div>'+
+      (CFG.DEFAULT_CATEGORIES.indexOf(c)>=0?'<span class="badge adm">ডিফল্ট</span>':used?'<button class="d remove-category" data-category="'+esc(c)+'" disabled title="আগে এই ক্যাটাগরির বিষয় অন্য ক্যাটাগরিতে সরান">🗑️</button>':'<button class="d remove-category" data-category="'+esc(c)+'">🗑️ মুছুন</button>')+'</div>'
+  });
+  app.innerHTML=h;
+  $('#add-category').onclick=async function(){
+    var field=$('#new-category'),name=field.value.trim();
+    if(!name)return alert('ক্যাটাগরির নাম লিখুন।');
+    if(names.some(function(c){return c.toLowerCase()===name.toLowerCase()}))return alert('এই ক্যাটাগরিটি আগে থেকেই আছে।');
+    var button=this;button.disabled=true;
+    try{await saveCategories(savedCategories.concat([name]));render();toast('ক্যাটাগরি যোগ হয়েছে ✅')}
+    catch(e){categoriesError=failMsg(e);button.disabled=false;render();alert('ক্যাটাগরি সংরক্ষণ করা যায়নি। '+categoriesError)}
+  };
+  app.querySelectorAll('.remove-category').forEach(function(button){
+    button.onclick=async function(){
+      var name=button.dataset.category;
+      if(button.disabled||!confirm('“'+name+'” ক্যাটাগরি মুছে ফেলবেন?'))return;
+      button.disabled=true;
+      try{await saveCategories(savedCategories.filter(function(c){return c!==name}));render();toast('ক্যাটাগরি মুছে ফেলা হয়েছে')}
+      catch(e){categoriesError=failMsg(e);button.disabled=false;render();alert('ক্যাটাগরি মুছে ফেলা যায়নি। '+categoriesError)}
+    }
+  })
+}
+
 /* ================= চালু ================= */
 try{if(sessionStorage.getItem(K.adm)==='1')admin=true}catch(e){}
 if(new URLSearchParams(location.search).get('admin')==='true'){if(CFG.ADMIN_URL_NEEDS_PASSWORD){if(!admin)setTimeout(openLogin,0)}else setAdmin()}
 view=admin?'new':'menu';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('quiz-sw.js').catch(function(){})}
-render();status();sync();
+render();status();sync();syncCategories();
 })();
 </script>
 </body>
