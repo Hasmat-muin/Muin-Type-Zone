@@ -126,7 +126,7 @@ var CFG={
   ADMIN_PASSWORD:'1234', // প্রকাশের আগে নিজের পাসওয়ার্ড বদলান।
   // এটি শুধু UI gate; client-side পাসওয়ার্ড দিয়ে admin access নিরাপদে সীমাবদ্ধ করা যায় না।
   ADMIN_URL_NEEDS_PASSWORD:true,
-  GEMINI_MODELS:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],
+  GEMINI_MODELS:['gemini-3.8-flash','gemini-3-flash','gemini-2.5-flash','gemini-2.5-flash-lite'],
   DEFAULT_CATEGORIES:['বাংলা ব্যাকরণ','সাধারণ জ্ঞান','গণিত','ইংরেজি','বিজ্ঞান']
 };
 var K={key:'gemini_key_v1',cache:'qp_cache_v1',shared:'qp_shared_v1',drafts:'qp_drafts_v1',adm:'qp_admin_v1',categories:'qp_categories_v1'};
@@ -402,11 +402,23 @@ async function geminiShim(){
   return{json:async function(prompt,opts){
     var parts=[{text:prompt}],docs=(opts&&opts.documents)||[];
     for(var i=0;i<docs.length;i++)parts.push({inline_data:{mime_type:'application/pdf',data:await b64(docs[i])}});
-    var last;
-    for(var k=0;k<CFG.GEMINI_MODELS.length;k++){
+    var last,models=CFG.GEMINI_MODELS.slice();
+    try{
+      var mr=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key)+'&pageSize=100');
+      var md=await mr.json();
+      if(mr.ok&&md&&Array.isArray(md.models)){
+        var available=md.models.filter(function(m){
+          var name=String(m.name||'').replace(/^models\//,'');
+          var methods=m.supportedGenerationMethods||[];
+          return /gemini/i.test(name)&&/flash/i.test(name)&&(!methods.length||methods.indexOf('generateContent')>=0);
+        }).map(function(m){return String(m.name||'').replace(/^models\//,'')});
+        models=available.concat(models).filter(function(name,i,list){return list.indexOf(name)===i});
+      }
+    }catch(e){}
+    for(var k=0;k<models.length;k++){
       for(var attempt=0;attempt<2;attempt++){
         try{
-          var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+CFG.GEMINI_MODELS[k]+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
+          var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[k]+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
           var d=await r.json();
           if(!r.ok)throw{code:'api',status:r.status,message:d&&d.error&&d.error.message||''};
           var candidate=d&&d.candidates&&d.candidates[0];
@@ -464,6 +476,7 @@ function errMsg(e,txt){
   if(e&&e.code==='incomplete')return'AI ঠিক '+bn(e.expected)+'টি প্রশ্ন তৈরি করেনি (তৈরি হয়েছে '+bn(e.actual)+'টি)। আবার চেষ্টা করুন বা প্রশ্নের সংখ্যা কমান।';
   if(e&&e.code==='api'){
     if(e.status===401)return'API Key গ্রহণ করা হয়নি। Google AI Studio থেকে Key যাচাই করুন।';
+    if(e.status===404)return'Gemini মডেলটি আর এই API Key/প্রজেক্টে নেই। Google AI Studio থেকে নতুন API Key নিয়ে আবার চেষ্টা করুন।';
     if(e.status===400)return'Gemini অনুরোধটি গ্রহণ করেনি: '+String(e.message||'PDF, মডেল বা API সেটিংস যাচাই করুন।').slice(0,240);
     if(e.status===403)return'Google API অনুমতি দেয়নি। Key-এর API/referrer restriction ও Gemini API access যাচাই করুন।';
     if(e.status===429)return'Gemini API-এর ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
