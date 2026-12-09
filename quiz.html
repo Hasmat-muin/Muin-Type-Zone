@@ -13,6 +13,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Bengal
 .wrap{max-width:860px;margin:0 auto;padding:14px}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exit-link{font:inherit;color:var(--no);font-weight:600;text-decoration:none;padding:6px 10px;border:1px solid var(--nob);border-radius:10px;background:var(--card);min-height:44px;display:inline-flex;align-items:center}
+.exit-link:hover{border-color:var(--no);background:var(--nob)}
 h1{font-size:1.35rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:600}
 .badge i{width:9px;height:9px;border-radius:50%;background:currentColor}
@@ -90,14 +92,72 @@ footer{text-align:center;margin:26px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:60;max-width:90%}
 .home-link{font:inherit;color:var(--pr);font-weight:600;text-decoration:none;padding:6px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .home-link:hover{border-color:var(--pr);background:var(--pr2)}
-@media(max-width:520px){.item{flex-wrap:wrap}.wrap{padding:10px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:320px}
+button,.btn,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,.btn{min-height:44px}
+button.sm{min-height:36px}
+input,textarea,select{font-size:16px}
+.tabs{-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.toast{width:max-content;text-align:center}
+@media(max-width:760px){
+  .wrap{padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px))}
+  header{gap:8px;margin-bottom:10px}
+  header h1{font-size:1.2rem}
+  .hr{width:100%;justify-content:flex-end}
+  .hr>a{flex:1;min-height:44px;justify-content:center}
+  .tabs{margin-inline:-8px;border-radius:0;border-left:0;border-right:0;padding:6px 8px}
+  .tabs button{min-width:max-content;min-height:44px;padding:8px 12px}
+  .card{padding:14px;border-radius:14px}
+  .row{gap:8px}
+  .row>*{flex-basis:100%;min-width:0}
+  .drop{padding:18px 10px}
+  .drop .btn,.drop .row{width:100%}
+  .student-grid{grid-template-columns:1fr}
+  .student-tile{min-height:112px;padding:16px}
+  .student-detail{max-width:none}
+  .student-detail .quiz-actions{flex-direction:column;align-items:stretch}
+  .student-detail .quiz-actions button{width:100%;min-width:0}
+  .student-crumb{align-items:center}
+  .student-crumb button{max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .choice{min-height:52px;align-items:center;padding:10px 12px;font-size:1rem}
+  .choice span:last-child{overflow-wrap:anywhere}
+  .timer{top:calc(env(safe-area-inset-top,0px));border-radius:10px}
+  .tools{display:grid;grid-template-columns:1fr 1fr}
+  .tools>*{width:100%}
+  .stats{gap:5px}
+  .stats div{padding:8px 4px}
+  .item{flex-wrap:wrap;gap:8px}
+  .item .grow{flex:1 1 calc(100% - 64px)}
+  .item .p,.item .ed,.item .d{flex:1 1 calc(33.333% - 6px)}
+  .opt{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center}
+  .opt input[type=text]{width:100%}
+  .opt label.mu{grid-column:2;min-height:44px;display:flex;align-items:center}
+  .q{padding:12px 10px}
+  .qh{gap:8px}
+  .modal{padding:10px}
+  .modal .card{max-width:420px}
+  .toast{bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px)}
+}
+@media(max-width:390px){
+  .wrap{padding-inline:6px}
+  header h1{width:100%}
+  .hr{justify-content:flex-start}
+  .badge{font-size:.78rem}
+  .tabs{margin-inline:-6px}
+  .student-tile-title{font-size:.98rem}
+  .card{padding:12px}
+  .choice{font-size:.95rem}
+  .row>*{padding-inline:12px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
 <h1>📝 কুইজ প্ল্যাটফর্ম</h1>
-<div class="hr"><a class="home-link" href="index.html">🏠 মূল পাতা</a><span id="adb" class="badge adm hide">Admin Mode</span><button id="lo" class="sm hide">Logout</button><span id="net" class="badge on"><i></i><span>অনলাইন</span></span></div>
+<div class="hr"><a class="home-link" href="quiz.html?view=menu">🏠 মূল পাতা</a><a class="exit-link" href="index.html">🚪 Exit</a><span id="adb" class="badge adm hide">Admin Mode</span><button id="lo" class="sm hide">Logout</button><span id="net" class="badge on"><i></i><span>অনলাইন</span></span></div>
 </header>
 <nav id="tabs" class="tabs hide">
 <button data-v="new">➕ নতুন কুইজ</button><button data-v="drafts">📝 ড্রাফট</button><button data-v="pub">📚 প্রকাশিত</button><button data-v="categories">🏷️ ক্যাটাগরি</button><button data-v="menu">👁️ স্টুডেন্ট ভিউ</button>
@@ -645,8 +705,9 @@ function categoryManager(){
 
 /* ================= চালু ================= */
 try{if(sessionStorage.getItem(K.adm)==='1')admin=true}catch(e){}
-if(new URLSearchParams(location.search).get('admin')==='true'){if(CFG.ADMIN_URL_NEEDS_PASSWORD){if(!admin)setTimeout(openLogin,0)}else setAdmin()}
-view=admin?'new':'menu';
+var pageParams=new URLSearchParams(location.search);
+if(pageParams.get('admin')==='true'){if(CFG.ADMIN_URL_NEEDS_PASSWORD){if(!admin)setTimeout(openLogin,0)}else setAdmin()}
+view=pageParams.get('view')==='menu'?'menu':(admin?'new':'menu');
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('quiz-sw.js').catch(function(){})}
 render();status();sync();syncCategories();
 })();

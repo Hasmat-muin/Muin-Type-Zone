@@ -522,6 +522,12 @@ $('#font-select').addEventListener('change',applyFont);$('#font-size-select').ad
 $('#enter-app').addEventListener('click',()=>{$('#welcome').classList.add('hide');$('#path-menu').classList.remove('hide')});
 $('#enter-typing').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#app').classList.remove('hide');$('#li').focus()});
 $('#back-welcome').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#welcome').classList.remove('hide')});
+const startupView=new URLSearchParams(location.search).get('view');
+if(startupView==='quiz'||startupView==='typing'||startupView==='menu'){
+  $('#welcome').classList.add('hide');
+  if(startupView==='typing'){$('#app').classList.remove('hide');$('#li').focus()}
+  else $('#path-menu').classList.remove('hide');
+}
 const M={q:'ঙ',Q:'ং',w:'য',W:'য়',e:'ড',E:'ঢ',r:'প',R:'ফ',t:'ট',T:'ঠ',y:'চ',Y:'ছ',u:'জ',U:'ঝ',i:'হ',I:'ঞ',o:'গ',O:'ঘ',p:'ড়',P:'ঢ়',a:'ৃ',A:'A',s:'ু',S:'ূ',d:'ি',D:'ী',f:'া',F:'অ',g:'্',G:'।',h:'ব',H:'ভ',j:'ক',J:'খ',k:'ত',K:'থ',l:'দ',L:'ধ',z:'্র',Z:'্য',x:'ও',X:'ৗ',c:'ে',C:'ৈ',v:'র',V:'ল',b:'ন',B:'ণ',n:'স',N:'ষ',m:'ম',M:'শ','&':'ঁ','\\':'ৎ','|':'ঃ','0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
 // Physical key positions differ from the ANSI characters used for scoring.
 const BIJOY_KEYS={'অ':'F','আ':'f','ই':'d','ঈ':'D','উ':'s','ঊ':'S','ঋ':'A','এ':'c','ঐ':'C','ও':'x','ঔ':'X','ক':'j','খ':'J','গ':'o','ঘ':'O','ঙ':'q','চ':'y','ছ':'Y','জ':'u','ঝ':'U','ঞ':'I','ট':'t','ঠ':'T','ড':'e','ঢ':'E','ণ':'B','ত':'k','থ':'K','দ':'l','ধ':'L','ন':'b','প':'r','ফ':'R','ব':'h','ভ':'H','ম':'m','য':'w','র':'v','ল':'V','শ':'M','ষ':'N','স':'n','হ':'i','ড়':'p','ঢ়':'P','য়':'W','ৎ':'\\','ং':'Q','ঃ':'|','ঁ':'&','ৃ':'a','ু':'s','ূ':'S','ি':'d','ী':'D','া':'f','্':'g','ে':'c','ৈ':'C','ৗ':'X','্র':'z','্য':'Z'};
@@ -932,6 +938,91 @@ note();pick('অ');np();
   .dl-bkash-logo{width:72px;height:34px;padding:3px 5px}
   .dl-num{font-size:.96rem}
   .dl-form input{font-size:.95rem}
+}
+</style>
+<style id="mobile-responsive">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:320px;overflow-x:hidden}
+button,select,input,textarea{-webkit-tap-highlight-color:transparent}
+button,select{min-height:44px}
+input,textarea,select{font-size:16px}
+.tabs,.seg,.kr,.practice-actions,.practice-stats,.top-controls{-webkit-overflow-scrolling:touch}
+.tabs,.seg,.kr{scrollbar-width:none}
+.tabs::-webkit-scrollbar,.seg::-webkit-scrollbar,.kr::-webkit-scrollbar{display:none}
+@media(max-width:760px){
+  .w{padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px))}
+  .top{align-items:flex-start;gap:8px;margin-bottom:8px}
+  .top-title{width:100%;gap:6px}
+  .top-title h1{font-size:1.18rem}
+  .top-controls{width:100%;justify-content:flex-start;gap:6px}
+  .top-controls>*,.top-controls button,.top-controls select{min-height:44px}
+  .font-control{flex:1;min-width:0}
+  .font-control #font-select{width:min(150px,55%)}
+  .font-control #font-size-select{width:58px}
+  .theme-toggle{padding:8px 10px}
+  .tabs,.seg{width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .tabs button,.seg button{flex:none;min-height:44px;padding:7px 10px}
+  .card{padding:12px;border-radius:12px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+  .grid button{min-height:46px;padding:6px 2px}
+  .lw{grid-template-columns:1fr!important}
+  #learn #lL{max-height:180px}
+  #learn #lR{padding:12px 8px}
+  #learn .letter-line{gap:8px}
+  #learn .big{min-width:78px;width:78px;height:78px;font-size:2.5rem;padding:6px;border-radius:14px}
+  #learn #lr{margin:6px 0}
+  #learn #lh{margin:6px 0 8px}
+  #learn #kb{overflow-x:auto}
+  .kr{justify-content:flex-start;overflow-x:auto;padding:2px 0}
+  .kr .k{flex:0 0 34px;max-width:34px;min-width:34px;height:44px;font-size:.8rem}
+  .kr .k.sp{flex-basis:150px;max-width:150px}
+  #fg{height:64px;gap:2px}
+  .fn{width:34px;font-size:.62rem}
+  .fn+.fn.g{margin-left:8px}
+  .fn b{width:22px}
+  .welcome-screen{padding:8px}
+  .welcome-shell{min-height:calc(100dvh - 16px);padding:16px}
+  .welcome-kicker{display:none}
+  .welcome-hero{gap:18px;padding:20px 2px}
+  .welcome-copy h1{margin-top:12px}
+  .welcome-bangla{margin-top:16px}
+  .welcome-description{margin-bottom:16px}
+  .welcome-actions{display:grid;grid-template-columns:1fr}
+  .welcome-actions .welcome-button{width:100%;justify-content:center}
+  .welcome-photo-wrap{width:min(72%,300px)}
+  .welcome-photo-caption{right:-8px;bottom:16px}
+  .choice-content{padding:18px 0}
+  .choice-grid{gap:10px}
+  .mode-card{min-height:128px;padding:16px}
+  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .stats{gap:6px}
+  #test,#practice{width:100%}
+  #test .pass{font-size:1rem;line-height:1.7}
+  #practice .practice-toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+  #practice .practice-topic-picker{width:100%}
+  #practice .practice-topic-picker select{width:100%;min-height:44px}
+  #practice .practice-board{gap:6px}
+  #practice .practice-lines{padding:8px}
+  #practice .practice-line{font-size:1rem;padding:5px 8px;line-height:1.65}
+  #practice .practice-input-wrap textarea,#test #ti{font-size:16px}
+  .p-done{padding:14px 10px}
+  .p-done-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .g-controls,.g-switch,.practice-actions,.p-done-actions{flex-wrap:wrap}
+  .g-controls>*,.g-switch>*,.practice-actions>*,.p-done-actions>*{min-height:44px}
+  #sky,#wrsky,.g-box{max-width:100%}
+  .cr-track{max-width:100%}
+}
+@media(max-width:390px){
+  .w{padding-inline:6px}
+  .top-title h1{font-size:1.08rem}
+  .top-controls{gap:5px}
+  .font-control #font-select{width:132px}
+  .welcome-shell{padding:12px}
+  .welcome-photo-wrap{width:min(68%,250px)}
+  .welcome-photo{height:300px}
+  .result-grid{grid-template-columns:1fr 1fr}
+  .mode-card strong{font-size:1.12rem}
+  #learn .big{width:68px;min-width:68px;height:68px;font-size:2.2rem}
 }
 </style>
 
