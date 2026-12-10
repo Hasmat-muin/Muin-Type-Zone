@@ -51,7 +51,7 @@ label.l{font-size:.85rem;color:var(--mu);display:block;margin:6px 0 2px}
 @keyframes m{from{top:0}to{top:calc(100% - 4px)}}
 @media (prefers-reduced-motion:reduce){.spin,.scan:after{animation:none}}
 .score{text-align:center}.big{font-size:2.6rem;font-weight:800;color:var(--pr)}
-.stats{display:flex;gap:8px;margin:10px 0}.stats div{flex:1;padding:10px;border-radius:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.stats div{padding:10px;border-radius:12px;font-weight:700}
 .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--pr2);flex:none}
 .item{display:flex;gap:12px;align-items:center}.item .grow{flex:1;min-width:0}
 .mu{color:var(--mu);font-size:.9rem}.hide{display:none!important}
@@ -126,7 +126,7 @@ input,textarea,select{font-size:16px}
   .timer{top:calc(env(safe-area-inset-top,0px));border-radius:10px}
   .tools{display:grid;grid-template-columns:1fr 1fr}
   .tools>*{width:100%}
-  .stats{gap:5px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
   .stats div{padding:8px 4px}
   .item{flex-wrap:wrap;gap:8px}
   .item .grow{flex:1 1 calc(100% - 64px)}
@@ -420,7 +420,7 @@ function start(z,back,count){
     questions=z.questions.slice(0,count)
   }
   var selected=Object.assign({},z,{questions:questions});
-  sess={z:selected,source:z,questionCount:questions.length,ans:questions.map(function(){return-1}),idx:0,mode:'one',left:z.minutes*60,back:back||'menu'};
+  sess={z:selected,source:z,questionCount:questions.length,ans:questions.map(function(){return-1}),idx:0,mode:'all',left:z.minutes*60,back:back||'menu'};
   view='take';clearInterval(tm);
   tm=setInterval(function(){if(!sess)return;sess.left--;var e=$('#tt');if(e)e.textContent=fmt(sess.left);if(sess.left<=0)finish()},1000);
   render();window.scrollTo(0,0)
@@ -433,7 +433,7 @@ function qHTML(i){
 function take(){
   var n=sess.z.questions.length,done=sess.ans.filter(function(x){return x>=0}).length;
   var h='<div class="timer"><span>⏱️ <span id="tt">'+fmt(sess.left)+'</span></span><span class="mu">উত্তর: '+bn(done)+'/'+bn(n)+'</span></div><div class="bar"><b style="width:'+(done/n*100)+'%"></b></div>'+
-  '<p class="mu" style="margin:0 0 8px">'+esc(sess.z.title)+'</p><div class="tools"><button class="sm" id="ex">← '+(sess.back==='menu'?'সূচিপত্র':'ফিরে যান')+'</button><button class="sm" id="md">'+(sess.mode==='one'?'সবগুলো একসাথে দেখুন':'একটি করে দেখুন')+'</button></div>';
+  '<p class="mu" style="margin:0 0 8px">'+esc(sess.z.title)+'</p><p class="mu" style="margin:0 0 8px">প্রতি ভুল উত্তরে ০.৫ নম্বর কাটা হবে।</p><div class="tools"><button class="sm" id="ex">← '+(sess.back==='menu'?'সূচিপত্র':'ফিরে যান')+'</button><button class="sm" id="md">'+(sess.mode==='one'?'সবগুলো একসাথে দেখুন':'একটি করে দেখুন')+'</button></div>';
   if(sess.mode==='all'){for(var i=0;i<n;i++)h+=qHTML(i);h+='<button class="p" id="sb" style="width:100%">✅ সাবমিট করুন</button>'}
   else{h+=qHTML(sess.idx)+'<div class="row"><button id="pv"'+(sess.idx?'':' disabled')+'>← আগের</button>'+(sess.idx<n-1?'<button class="p" id="nx">পরের →</button>':'<button class="p" id="sb">✅ সাবমিট</button>')+'</div>'}
   app.innerHTML=h;
@@ -447,9 +447,9 @@ function finish(){clearInterval(tm);view='result';render()}
 function result(){
   var z=sess.z,c=0,w=0,s=0;
   z.questions.forEach(function(q,i){var a=sess.ans[i];if(a<0)s++;else if(a===q.a)c++;else w++});
-  var n=z.questions.length,pc=Math.round(c/n*100),used=z.minutes*60-Math.max(0,sess.left);
-  var h='<div class="card score"><div class="mu">'+esc(z.title)+'</div><div class="big">'+bn(c)+' / '+bn(n)+'</div><div>'+bn(pc)+'% — '+(pc>=80?'🏆 চমৎকার!':pc>=50?'👍 ভালো, আরও চর্চা করুন':'💪 আবার চেষ্টা করুন')+'</div>'+
-  '<div class="stats"><div style="background:var(--okb);color:var(--ok)">✔ সঠিক<br>'+bn(c)+'</div><div style="background:var(--nob);color:var(--no)">✘ ভুল<br>'+bn(w)+'</div><div style="background:var(--pr2);color:var(--pr)">– বাদ<br>'+bn(s)+'</div></div><div class="mu">সময় লেগেছে: '+fmt(used)+'</div></div><h2>বিস্তারিত ফলাফল</h2>';
+  var n=z.questions.length,score=c-w*0.5,pc=Math.round(score/n*100),used=z.minutes*60-Math.max(0,sess.left);
+  var h='<div class="card score"><div class="mu">'+esc(z.title)+'</div><div class="mu">ফলাফল (প্রতি ভুল উত্তরে −০.৫)</div><div class="big">'+bn(score)+' / '+bn(n)+'</div><div>'+bn(pc)+'% — '+(pc>=80?'🏆 চমৎকার!':pc>=50?'👍 ভালো, আরও চর্চা করুন':'💪 আবার চেষ্টা করুন')+'</div>'+
+  '<div class="stats"><div style="background:var(--pr2);color:var(--pr)">উত্তর করেছেন<br>'+bn(c+w)+'</div><div style="background:var(--okb);color:var(--ok)">✔ সঠিক হয়েছে<br>'+bn(c)+'</div><div style="background:var(--nob);color:var(--no)">✘ ভুল হয়েছে<br>'+bn(w)+'টি</div><div style="background:var(--nob);color:var(--no)">সঠিক উত্তর থেকে মার্ক কাটা হবে<br>'+bn(w)+'×০.৫='+bn(w*0.5)+'</div><div style="background:var(--pr2);color:var(--pr)">প্রশ্ন স্কিপ করেছেন<br>'+bn(s)+'</div></div><div class="mu">সময় লেগেছে: '+fmt(used)+'</div></div><h2>বিস্তারিত ফলাফল</h2>';
   z.questions.forEach(function(q,i){
     var a=sess.ans[i];
     h+='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+' '+(a<0?'<span class="mu">— উত্তর দেননি</span>':a===q.a?'<span style="color:var(--ok)">✔ সঠিক</span>':'<span style="color:var(--no)">✘ ভুল</span>')+'</div><p style="font-weight:600">'+esc(q.q)+'</p>';
