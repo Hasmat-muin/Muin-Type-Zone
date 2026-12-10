@@ -51,7 +51,9 @@ label.l{font-size:.85rem;color:var(--mu);display:block;margin:6px 0 2px}
 @keyframes m{from{top:0}to{top:calc(100% - 4px)}}
 @media (prefers-reduced-motion:reduce){.spin,.scan:after{animation:none}}
 .score{text-align:center}.big{font-size:2.6rem;font-weight:800;color:var(--pr)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.stats div{padding:10px;border-radius:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}.stats div{padding:10px;border-radius:12px;font-weight:700}
+.stats div:nth-child(-n+3){grid-column:span 2}
+@media(min-width:761px){.stats div:nth-last-child(2){grid-column:2/span 2}.stats div:last-child{grid-column:4/span 2}}
 .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--pr2);flex:none}
 .item{display:flex;gap:12px;align-items:center}.item .grow{flex:1;min-width:0}
 .mu{color:var(--mu);font-size:.9rem}.hide{display:none!important}
@@ -127,6 +129,7 @@ input,textarea,select{font-size:16px}
   .tools{display:grid;grid-template-columns:1fr 1fr}
   .tools>*{width:100%}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .stats div{grid-column:auto}
   .stats div{padding:8px 4px}
   .item{flex-wrap:wrap;gap:8px}
   .item .grow{flex:1 1 calc(100% - 64px)}
@@ -151,19 +154,186 @@ input,textarea,select{font-size:16px}
   .choice{font-size:.95rem}
   .row>*{padding-inline:12px}
 }
+:where(button,select,input:not([type=checkbox]):not([type=radio]),textarea,.card,.q,.quiz-card,.student-tile,.drop,.timer,.stats>div,.tabs,.choice,.exit-link,.home-link,.badge,.quiz-meta span,.student-crumb button,.k){outline:1px solid color-mix(in srgb,var(--pr) 14%,transparent);outline-offset:1px}
+:root{--bg:#f6f7fb}
+body{min-width:320px;min-height:100vh;background:var(--bg)}
+.wrap{width:100%;max-width:none;min-height:100vh;margin:0;padding:0;display:flex;flex-direction:column}
+header{width:100%;min-height:66px;margin:0 0 24px;padding:10px max(12px,calc((100vw - 1100px)/2));flex-wrap:nowrap;background:var(--card);border-bottom:1px solid var(--bd);box-shadow:0 3px 14px rgba(19,31,66,.045)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,#7654f6,#5437dc);color:#fff;font-size:1.35rem;box-shadow:0 4px 10px rgba(91,64,222,.2)}
+.brand-copy h1{font-size:1.15rem;line-height:1.2}
+.brand-copy p{margin:3px 0 0;color:var(--mu);font-size:.76rem;line-height:1.2}
+.hr{width:auto;justify-content:flex-end}
+.home-link,.exit-link{min-height:40px;padding:6px 12px;border-radius:12px;font-size:.88rem}
+#tabs{width:min(1100px,calc(100% - 32px));margin:0 auto 14px}
+#app{width:min(1100px,calc(100% - 32px));margin:0 auto;flex:1}
+footer{width:100%;margin:32px 0 0;padding:10px max(12px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--bd);background:var(--card);text-align:left}
+.footer-copy{color:var(--mu);font-size:.78rem}
+.student-hero{position:relative;overflow:hidden;margin-bottom:26px;padding:30px 34px;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:radial-gradient(circle at 88% 16%,rgba(104,75,220,.38),transparent 32%),linear-gradient(120deg,#121a37 0%,#171d46 56%,#28205b 100%);color:#f8fafc;box-shadow:0 18px 42px rgba(18,26,54,.16)}
+.student-hero .student-crumb{color:rgba(255,255,255,.72)}
+.student-hero .student-crumb button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
+.student-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid rgba(255,255,255,.14);border-radius:99px;background:rgba(255,255,255,.08);color:#e6dcff;font-size:.82rem;font-weight:600}
+.student-hero h2{margin:14px 0 3px;color:#fff;font-size:clamp(1.45rem,3vw,2rem);line-height:1.35}
+.student-hero>p.mu{margin:0 0 18px!important;color:rgba(239,242,255,.78);font-size:.95rem}
+.student-hero #sr{display:block;width:min(100%,700px);min-height:50px;padding:10px 16px;border:1px solid rgba(255,255,255,.8);border-radius:12px;background:#fff;color:#1d2330;box-shadow:0 4px 14px rgba(5,10,30,.1)}
+.student-hero #sr::placeholder{color:#8991a3}
+.student-search{position:relative;display:block;width:min(100%,700px)}
+.student-search svg{position:absolute;top:50%;left:15px;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:#8991a3;stroke-width:2;pointer-events:none}
+.student-hero .student-search #sr{width:100%;padding-left:44px}
+.student-hero #sync{margin:12px 0 0!important;color:#6ee7b7;font-size:.84rem;font-weight:600}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.list-heading{display:flex;align-items:center;gap:10px}
+.list-heading h2{margin:0;font-size:1.1rem}
+.list-count{padding:3px 10px;border-radius:99px;background:#eeedff;color:#6045d8;font-size:.78rem;font-weight:700}
+.list-guide{margin:0;color:var(--mu);font-size:.84rem}
+.student-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.student-tile{min-height:130px;border:1px solid var(--bd);border-radius:20px;background:var(--card);box-shadow:0 8px 26px rgba(19,31,66,.055)}
+.student-tile:hover{border-color:#c8c0ff;box-shadow:0 12px 28px rgba(50,45,110,.1)}
+.category-open{align-items:center;gap:14px;padding:18px 22px}
+.category-open .student-tile-main{flex:1}
+.category-open .student-tile-icon{width:56px;height:56px;display:grid;place-items:center;flex:0 0 56px;margin:0;border-radius:16px;font-size:1.55rem}
+.category-open .student-tile-icon.violet{background:#efedff;color:#6248df}
+.category-open .student-tile-icon.mint{background:#e8faf2;color:#138c63}
+.category-open .student-tile-icon.blue{background:#eaf2ff;color:#3570c9}
+.category-open .student-tile-main{gap:4px}
+.category-open .student-tile-title{font-size:1.12rem}
+.student-card-description{display:block;overflow:hidden;color:var(--mu);font-size:.82rem;font-weight:400;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.category-open .student-tile-meta{margin-top:2px}
+.student-topic-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:#eeedff;color:#6045d8;font-size:.75rem;font-weight:600}
+.category-open[data-category*="বিসিএস"] .student-topic-badge{background:#e8faf2;color:#138c63}
+.student-arrow{width:40px;height:40px;border-radius:14px}
+@media(max-width:760px){
+  header{min-height:0;margin-bottom:18px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;flex-wrap:wrap}
+  .brand{width:100%}
+  .brand-mark{width:36px;height:36px}
+  .hr{width:100%;justify-content:flex-start}
+  .hr>a{flex:1}
+  #tabs,#app{width:calc(100% - 24px)}
+  footer{margin-top:24px;padding:10px 12px;flex-wrap:wrap}
+  .student-hero{margin-bottom:20px;padding:24px 20px;border-radius:20px}
+  .student-hero h2{margin-top:12px}
+  .list-head{align-items:flex-start;flex-direction:column;gap:4px}
+  .student-grid{grid-template-columns:1fr;gap:12px}
+  .category-open{min-height:116px;padding:16px}
+}
+@media(max-width:390px){
+  .brand-copy h1{font-size:1.05rem}
+  .brand-copy p{font-size:.69rem}
+  .student-hero{padding:20px 16px}
+  .student-hero h2{font-size:1.35rem}
+  .category-open{gap:10px;padding:14px 12px}
+  .category-open .student-tile-icon{width:48px;height:48px;flex-basis:48px}
+  .category-open .student-tile-title{font-size:1rem}
+  .student-card-description{font-size:.76rem}
+}
+body.taking-exam header{position:sticky;top:0;z-index:18;margin-bottom:0;padding-right:max(12px,calc((100vw - 720px)/2));padding-left:max(12px,calc((100vw - 720px)/2))}
+body.taking-exam footer{display:none}
+body.taking-exam #app{width:min(720px,calc(100% - 32px));padding-bottom:100px}
+.exam-screen{width:100%}
+.exam-progress-row{position:sticky;top:66px;z-index:12;display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:14px;margin:0 0 14px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--bd)}
+.exam-clock,.exam-answered{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 11px;border:1px solid var(--bd);border-radius:99px;background:var(--card);font-size:.86rem;font-weight:700;white-space:nowrap}
+.exam-clock{color:var(--tx)}
+.exam-answered{background:var(--pr2);border-color:color-mix(in srgb,var(--pr) 20%,var(--bd));color:var(--pr)}
+.exam-progress-row .bar{height:7px;margin:0}
+.exam-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px;padding:18px 22px;border:1px solid var(--bd);border-radius:20px;background:var(--card);box-shadow:0 5px 18px rgba(19,31,66,.045)}
+.exam-summary-copy{min-width:0}
+.exam-summary-meta{display:flex;align-items:center;gap:9px;margin-bottom:5px;color:var(--mu);font-size:.8rem}
+.exam-category{padding:3px 9px;border-radius:99px;background:#eeedff;color:#6045d8;font-weight:700}
+.exam-summary h2{margin:0 0 5px;color:var(--tx);font-size:1.25rem}
+.exam-penalty{display:inline-flex;align-items:center;gap:5px;margin:0;padding:4px 9px;border:1px solid rgba(198,40,40,.12);border-radius:99px;background:var(--nob);color:var(--no);font-size:.78rem}
+.exam-summary-actions{display:flex;flex:none;gap:8px}
+.exam-summary-actions button{min-height:38px;border-radius:11px;white-space:nowrap}
+.exam-questions .q{margin-bottom:16px;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:0 5px 18px rgba(19,31,66,.04);outline:none}
+.question-number{display:inline-flex;align-items:center;min-height:28px;margin-bottom:7px;padding:3px 11px;border:1px solid color-mix(in srgb,var(--ok) 17%,var(--bd));border-radius:99px;background:var(--okb);color:var(--ok);font-size:.8rem;font-weight:700}
+.question-prompt{margin:0 0 14px;font-size:1.08rem;font-weight:700;line-height:1.5}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.exam-questions .choice{min-height:54px;margin:0;padding:9px 13px;align-items:center;justify-content:flex-start;border-radius:14px;background:#fbfcfe;box-shadow:none;outline:none}
+.exam-questions .choice:hover{border-color:color-mix(in srgb,var(--pr) 38%,var(--bd));background:var(--pr2)}
+.exam-questions .choice.sel{border-color:var(--pr);background:var(--pr2);color:var(--tx)}
+.exam-questions .k{width:30px;height:30px;border:1px solid color-mix(in srgb,var(--ok) 20%,var(--bd));background:var(--okb);color:var(--ok);font-size:.84rem}
+.exam-submitbar{position:fixed;right:0;bottom:0;left:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 -5px 20px rgba(19,31,66,.06);backdrop-filter:blur(10px)}
+.exam-submit-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(720px,100%);margin:0 auto}
+.exam-submit-inner p{margin:0;color:var(--mu);font-size:.84rem}
+.exam-submit-inner strong{margin-left:5px;color:var(--tx)}
+.exam-submit-inner button{min-width:170px;min-height:42px;padding:9px 20px;border:0;border-radius:12px;background:linear-gradient(110deg,#5546df,#873de0);color:#fff;box-shadow:0 5px 14px rgba(91,64,222,.2)}
+@media(max-width:760px){
+  body.taking-exam header{padding-right:12px;padding-left:12px}
+  body.taking-exam #app{width:calc(100% - 24px);padding-bottom:138px}
+  .exam-progress-row{top:108px;grid-template-columns:auto minmax(30px,1fr) auto;gap:7px;padding:7px 0}
+  .exam-clock,.exam-answered{min-height:30px;padding:4px 8px;font-size:.76rem}
+  .exam-summary{align-items:flex-start;flex-direction:column;gap:12px;padding:16px;border-radius:16px}
+  .exam-summary-actions{width:100%}
+  .exam-summary-actions button{flex:1}
+  .exam-questions .q{padding:16px;border-radius:16px}
+  .exam-submitbar{padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px))}
+  .exam-submit-inner{gap:7px}
+  .exam-submit-inner p{font-size:.75rem;line-height:1.35}
+  .exam-submit-inner button{min-width:145px;padding:8px 12px}
+}
+@media(max-width:520px){
+  .choice-grid{grid-template-columns:1fr;gap:8px}
+  .exam-submit-inner{align-items:stretch;flex-direction:column}
+  .exam-submit-inner button{width:100%}
+  body.taking-exam #app{padding-bottom:166px}
+}
+:root{--bg:#f6f8fb;--card:#fff;--tx:#182230;--mu:#68778a;--pr:#12856e;--pt:#fff;--pr2:#e8f6f1;--ok:#16834b;--okb:#e8f7ed;--no:#c94650;--nob:#fff0f0;--bd:#e2e8f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101820;--card:#18232e;--tx:#e8eef5;--mu:#9aa9b8;--pr:#54c9a7;--pt:#10251f;--pr2:#1d3b35;--ok:#62d18d;--okb:#1b3526;--no:#ff8585;--nob:#40272b;--bd:#2b3a47}}
+body{background:var(--bg)}
+header{position:relative;margin-bottom:20px;padding:12px max(16px,calc((100vw - 1100px)/2));background:var(--card);border-bottom:1px solid var(--bd);box-shadow:0 2px 12px rgba(24,34,48,.035)}
+.brand-mark{border-radius:13px;background:linear-gradient(145deg,#16a085,#0f766e);box-shadow:0 4px 10px rgba(18,133,110,.16)}
+.home-link,.exit-link{border-color:var(--bd);border-radius:11px}
+.exit-link{color:var(--mu);background:var(--card)}
+.exit-link:hover{border-color:var(--bd);background:var(--bg)}
+#tabs{border-color:var(--bd);border-radius:14px;background:var(--card);box-shadow:0 2px 10px rgba(24,34,48,.025)}
+#tabs button.act{border-radius:10px;background:var(--pr2);color:var(--pr)}
+#app{padding-bottom:12px}
+.card,.q,.quiz-card,.student-tile,.exam-summary,.exam-questions .q{border-color:var(--bd);box-shadow:0 4px 16px rgba(24,34,48,.035)}
+button,.btn,.quiz-actions select,input[type=text],input[type=number],input[type=password],input[type=search],textarea{border-radius:11px}
+button.p,.btn.p{box-shadow:0 3px 8px rgba(18,133,110,.12)}
+.student-hero{margin-bottom:26px;padding:28px 32px;border-color:var(--bd);border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f1faf7 100%);color:var(--tx);box-shadow:0 6px 22px rgba(24,34,48,.045)}
+.student-hero .student-crumb{color:var(--mu)}
+.student-hero .student-crumb button{border-color:var(--bd);background:var(--card);color:var(--tx)}
+.student-hero-badge{border-color:#d6eee5;background:#eaf7f1;color:var(--pr)}
+.student-hero h2{color:var(--tx)}
+.student-hero>p.mu{color:var(--mu)}
+.student-hero #sr{border-color:var(--bd);background:#fff;box-shadow:none}
+.student-hero #sync{color:var(--pr)}
+.list-count,.student-topic-badge,.exam-category{background:var(--pr2);color:var(--pr)}
+.student-topic-badge{border-radius:99px}
+.category-open .student-tile-icon.violet,.category-open .student-tile-icon.mint,.category-open .student-tile-icon.blue{background:var(--pr2);color:var(--pr)}
+.student-tile{border-radius:18px}
+.student-tile:hover{border-color:color-mix(in srgb,var(--pr) 38%,var(--bd));box-shadow:0 8px 22px rgba(24,34,48,.07)}
+.student-arrow{background:var(--pr2);color:var(--pr)}
+.student-detail .card{padding:24px;border-radius:20px}
+.exam-progress-row{background:var(--bg);border-color:var(--bd)}
+.exam-summary{border-radius:18px}
+.exam-questions .q{border-radius:18px}
+.exam-questions .choice{border-color:var(--bd);background:var(--bg)}
+.exam-questions .choice.sel{background:var(--pr2)}
+.exam-submitbar{box-shadow:0 -4px 16px rgba(24,34,48,.05)}
+.exam-submit-inner button{background:var(--pr);box-shadow:0 4px 12px rgba(18,133,110,.18)}
+.exam-submit-inner button:hover{background:color-mix(in srgb,var(--pr) 88%,#000)}
+footer{border-top-color:var(--bd);background:var(--card)}
+.modal .card{box-shadow:0 18px 50px rgba(24,34,48,.14)}
+:where(button,select,input:not([type=checkbox]):not([type=radio]),textarea,.card,.q,.quiz-card,.student-tile,.drop,.timer,.stats>div,.tabs,.choice,.exit-link,.home-link,.badge,.quiz-meta span,.student-crumb button,.k){outline:0}
+@media(max-width:760px){
+  header{margin-bottom:16px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+  .student-hero{padding:22px 18px;border-radius:18px}
+  .student-detail .card{padding:18px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<h1>📝 কুইজ প্ল্যাটফর্ম</h1>
+<div class="brand"><span class="brand-mark" aria-hidden="true">↪</span><div class="brand-copy"><h1>কুইজ প্ল্যাটফর্ম</h1><p>স্মার্ট অনলাইন ও অফলাইন পরীক্ষা কেন্দ্র</p></div></div>
 <div class="hr"><a class="home-link" href="quiz.html?view=menu">🏠 মূল পাতা</a><a class="exit-link" href="index.html">🚪 Exit</a><span id="adb" class="badge adm hide">Admin Mode</span><button id="lo" class="sm hide">Logout</button><span id="net" class="badge on"><i></i><span>অনলাইন</span></span></div>
 </header>
 <nav id="tabs" class="tabs hide">
 <button data-v="new">➕ নতুন কুইজ</button><button data-v="drafts">📝 ড্রাফট</button><button data-v="pub">📚 প্রকাশিত</button><button data-v="categories">🏷️ ক্যাটাগরি</button><button data-v="menu">👁️ স্টুডেন্ট ভিউ</button>
 </nav>
 <main id="app"></main>
-<footer><button id="al" class="lk">Admin Login</button></footer>
+<footer><span class="footer-copy">© ২০২৬ কুইজ প্ল্যাটফর্ম · অফলাইন ক্লাস সার্ভিস</span><button id="al" class="lk">Admin Login</button></footer>
 </div>
 
 <div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mt">
@@ -315,6 +485,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function
 /* ================= রেন্ডার ================= */
 function stop(){clearInterval(tm);tm=null;sess=null}
 function chrome(){
+  document.body.classList.toggle('taking-exam',view==='take');
   $('#tabs').classList.toggle('hide',!admin);$('#adb').classList.toggle('hide',!admin);$('#lo').classList.toggle('hide',!admin);
   $('#al').classList.toggle('hide',admin||view==='take');
   document.querySelectorAll('#tabs button').forEach(function(b){b.className=b.dataset.v===view?'act':''})
@@ -336,9 +507,9 @@ function menu(){
   if(studentStep==='detail')return drawSelectedQuiz();
   var topics=studentStep==='topics';
   app.innerHTML='<div class="card student-hero">'+(topics?'<div class="student-crumb"><button class="sm" id="all-categories">← সব বিষয়</button><span>›</span><b>'+esc(selectedCategory)+'</b></div>':'')+
-    '<h2>'+(topics?'📖 '+esc(selectedCategory)+' — টপিক বেছে নিন':'📚 কোন বিষয়ে পরীক্ষা দিতে চান?')+'</h2>'+
+    '<div class="student-hero-badge">✦ প্রস্তুতি যাচাই করুন সহজেই</div><h2>'+(topics?'📖 '+esc(selectedCategory)+' — টপিক বেছে নিন':'কোন বিষয়ে পরীক্ষা দিতে চান?')+'</h2>'+
     '<p class="mu" style="margin:0 0 10px">'+(topics?'এই বিষয়ের যে টপিকটি অনুশীলন করতে চান সেটি বেছে নিন।':'প্রথমে বিষয় বেছে নিন, তারপর অধ্যায়/টপিক থেকে পরীক্ষা শুরু করুন।')+'</p>'+
-    '<input type="search" id="sr" placeholder="'+(topics?'🔍 টপিক খুঁজুন':'🔍 বিষয় খুঁজুন')+'" value="'+esc(term)+'" aria-label="'+(topics?'টপিক খুঁজুন':'বিষয় খুঁজুন')+'"><p class="mu" id="sync" style="margin:8px 0 0"></p></div><div id="list"></div>';
+    '<label class="student-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input type="search" id="sr" placeholder="'+(topics?'টপিক খুঁজুন':'বিষয় খুঁজুন... (যেমন: বাংলা ব্যাকরণ, বিসিএস)')+'" value="'+esc(term)+'" aria-label="'+(topics?'টপিক খুঁজুন':'বিষয় খুঁজুন')+'"></label><p class="mu" id="sync" style="margin:8px 0 0"></p></div><div id="list"></div>';
   $('#sr').oninput=function(e){term=e.target.value;if(topics)drawTopics();else drawCategories()};
   if(topics)$('#all-categories').onclick=function(){studentStep='categories';selectedCategory='';term='';menu()};
   if(topics)drawTopics();else drawCategories();
@@ -352,6 +523,16 @@ function categoryIcon(category){
   if(category.indexOf('সাধারণ জ্ঞান')>-1)return'🌍';
   return'📚'
 }
+function categoryTone(category){
+  if(category.indexOf('বাংলা')>-1)return'violet';
+  if(category.indexOf('বিসিএস')>-1)return'mint';
+  return'blue'
+}
+function categoryDescription(category){
+  if(category.indexOf('বাংলা')>-1)return'ভাষা, ধ্বনি, বর্ণ ও ব্যাকরণের মৌলিক অধ্যায়সমূহ';
+  if(category.indexOf('বিসিএস')>-1)return'বিগত বিসিএস প্রিলিমিনারি প্রশ্নের বিষয়ভিত্তিক অনুশীলন';
+  return'এই বিষয়ের গুরুত্বপূর্ণ টপিকগুলো থেকে পরীক্ষা দিন'
+}
 function drawCategories(){
   var el=$('#list');if(!el)return;
   var t=term.trim().toLowerCase();
@@ -360,10 +541,10 @@ function drawCategories(){
     el.innerHTML='<div class="card" style="text-align:center"><h2>'+(quizzes.length?'কোনো বিষয় পাওয়া যায়নি':'এখনো কোনো বিষয় যোগ করা হয়নি')+'</h2><p class="mu" style="margin:0">'+(quizzes.length?'অন্য বিষয়ের নাম দিয়ে খুঁজুন।':(navigator.onLine?'অ্যাডমিন নতুন বিষয় প্রকাশ করলে এখানে দেখতে পাবেন।':'ইন্টারনেট চালু করে আবার চেষ্টা করুন।'))+'</p></div>';
     return
   }
-  var h='<div class="student-grid">';
+  var h='<div class="list-head"><div class="list-heading"><h2>উপলব্ধ বিষয়সমূহ</h2><span class="list-count">'+bn(cats.length)+'টি বিষয়</span></div><p class="list-guide">পরীক্ষা দিতে যেকোনো কার্ডে ক্লিক করুন</p></div><div class="student-grid">';
   cats.forEach(function(c){
     var count=quizzes.filter(function(z){return z.category===c}).length;
-    h+='<button class="student-tile category-open" data-category="'+esc(c)+'"><span class="student-tile-main"><span class="student-tile-icon" aria-hidden="true">'+categoryIcon(c)+'</span><span class="student-tile-title">'+esc(c)+'</span><span class="student-tile-meta">'+bn(count)+'টি টপিক</span></span><span class="student-arrow" aria-hidden="true">→</span></button>'
+    h+='<button class="student-tile category-open" data-category="'+esc(c)+'"><span class="student-tile-icon '+categoryTone(c)+'" aria-hidden="true">'+categoryIcon(c)+'</span><span class="student-tile-main"><span class="student-tile-title">'+esc(c)+'</span><span class="student-card-description">'+esc(categoryDescription(c))+'</span><span class="student-tile-meta"><span class="student-topic-badge">▱ '+bn(count)+'টি টপিক</span></span></span><span class="student-arrow" aria-hidden="true">→</span></button>'
   });
   el.innerHTML=h+'</div>';
   el.onclick=function(e){
@@ -426,16 +607,17 @@ function start(z,back,count){
   render();window.scrollTo(0,0)
 }
 function qHTML(i){
-  var q=sess.z.questions[i],h='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+'</div><p style="font-weight:600">'+esc(q.q)+'</p>';
+  var q=sess.z.questions[i],h='<div class="q"><div class="question-number">প্রশ্ন '+bn(i+1)+'</div><p class="question-prompt">'+esc(q.q)+'</p><div class="choice-grid">';
   q.o.forEach(function(o,j){if(o.trim())h+='<button class="choice'+(sess.ans[i]===j?' sel':'')+'" data-i="'+i+'" data-j="'+j+'"><span class="k">'+L[j]+'</span><span>'+esc(o)+'</span></button>'});
-  return h+'</div>'
+  return h+'</div></div>'
 }
 function take(){
   var n=sess.z.questions.length,done=sess.ans.filter(function(x){return x>=0}).length;
-  var h='<div class="timer"><span>⏱️ <span id="tt">'+fmt(sess.left)+'</span></span><span class="mu">উত্তর: '+bn(done)+'/'+bn(n)+'</span></div><div class="bar"><b style="width:'+(done/n*100)+'%"></b></div>'+
-  '<p class="mu" style="margin:0 0 8px">'+esc(sess.z.title)+'</p><p class="mu" style="margin:0 0 8px">প্রতি ভুল উত্তরে ০.৫ নম্বর কাটা হবে।</p><div class="tools"><button class="sm" id="ex">← '+(sess.back==='menu'?'সূচিপত্র':'ফিরে যান')+'</button><button class="sm" id="md">'+(sess.mode==='one'?'সবগুলো একসাথে দেখুন':'একটি করে দেখুন')+'</button></div>';
-  if(sess.mode==='all'){for(var i=0;i<n;i++)h+=qHTML(i);h+='<button class="p" id="sb" style="width:100%">✅ সাবমিট করুন</button>'}
-  else{h+=qHTML(sess.idx)+'<div class="row"><button id="pv"'+(sess.idx?'':' disabled')+'>← আগের</button>'+(sess.idx<n-1?'<button class="p" id="nx">পরের →</button>':'<button class="p" id="sb">✅ সাবমিট</button>')+'</div>'}
+  var h='<div class="exam-screen'+(sess.mode==='all'?' mode-all':'')+'"><div class="exam-progress-row"><div class="exam-clock">◷ <span id="tt">'+fmt(sess.left)+'</span></div><div class="bar"><b style="width:'+(done/n*100)+'%"></b></div><div class="exam-answered">✓ উত্তর: '+bn(done)+'/'+bn(n)+'</div></div>'+
+  '<section class="exam-summary"><div class="exam-summary-copy"><div class="exam-summary-meta"><span class="exam-category">'+esc(sess.z.category||'কুইজ পরীক্ষা')+'</span><span>প্রশ্ন: '+bn(n)+'</span></div><h2>'+esc(sess.z.title)+'</h2><p class="exam-penalty">ⓘ প্রতি ভুল উত্তরে ০.৫ নম্বর কাটা হবে।</p></div><div class="exam-summary-actions"><button class="sm" id="ex">← '+(sess.back==='menu'?'সূচিপত্র':'ফিরে যান')+'</button><button class="sm" id="md">'+(sess.mode==='one'?'সবগুলো একসাথে দেখুন':'▤ একটি করে দেখুন')+'</button></div></section><div class="exam-questions">';
+  if(sess.mode==='all'){for(var i=0;i<n;i++)h+=qHTML(i);h+='</div><div class="exam-submitbar"><div class="exam-submit-inner"><p>সবগুলো উত্তর নিশ্চিত হয়ে সাবমিট করুন <strong>'+bn(done)+'/'+bn(n)+'টি প্রশ্নের উত্তর দেওয়া হয়েছে</strong></p><button class="p" id="sb"><span aria-hidden="true">➤</span> পরীক্ষা জমা দিন</button></div></div>'}
+  else{h+=qHTML(sess.idx)+'<div class="row"><button id="pv"'+(sess.idx?'':' disabled')+'>← আগের</button>'+(sess.idx<n-1?'<button class="p" id="nx">পরের →</button>':'<button class="p" id="sb">✅ সাবমিট</button>')+'</div></div>'}
+  h+='</div>';
   app.innerHTML=h;
   app.querySelectorAll('.choice').forEach(function(b){b.onclick=function(){var sc=window.scrollY;sess.ans[+b.dataset.i]=+b.dataset.j;take();window.scrollTo(0,sc)}});
   $('#ex').onclick=function(){if(confirm('পরীক্ষা বন্ধ করবেন? এই পরীক্ষার উত্তর সংরক্ষিত হবে না।')){var b=sess.back;stop();view=b;render()}};
@@ -447,7 +629,7 @@ function finish(){clearInterval(tm);view='result';render()}
 function result(){
   var z=sess.z,c=0,w=0,s=0;
   z.questions.forEach(function(q,i){var a=sess.ans[i];if(a<0)s++;else if(a===q.a)c++;else w++});
-  var n=z.questions.length,score=c-w*0.5,pc=Math.round(score/n*100),used=z.minutes*60-Math.max(0,sess.left);
+  var n=z.questions.length,score=Math.max(0,c-w*0.5),pc=Math.round(score/n*100),used=z.minutes*60-Math.max(0,sess.left);
   var h='<div class="card score"><div class="mu">'+esc(z.title)+'</div><div class="mu">ফলাফল (প্রতি ভুল উত্তরে −০.৫)</div><div class="big">'+bn(score)+' / '+bn(n)+'</div><div>'+bn(pc)+'% — '+(pc>=80?'🏆 চমৎকার!':pc>=50?'👍 ভালো, আরও চর্চা করুন':'💪 আবার চেষ্টা করুন')+'</div>'+
   '<div class="stats"><div style="background:var(--pr2);color:var(--pr)">উত্তর করেছেন<br>'+bn(c+w)+'</div><div style="background:var(--okb);color:var(--ok)">✔ সঠিক হয়েছে<br>'+bn(c)+'</div><div style="background:var(--nob);color:var(--no)">✘ ভুল হয়েছে<br>'+bn(w)+'টি</div><div style="background:var(--nob);color:var(--no)">সঠিক উত্তর থেকে মার্ক কাটা হবে<br>'+bn(w)+'×০.৫='+bn(w*0.5)+'</div><div style="background:var(--pr2);color:var(--pr)">প্রশ্ন স্কিপ করেছেন<br>'+bn(s)+'</div></div><div class="mu">সময় লেগেছে: '+fmt(used)+'</div></div><h2>বিস্তারিত ফলাফল</h2>';
   z.questions.forEach(function(q,i){

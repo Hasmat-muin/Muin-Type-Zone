@@ -390,6 +390,9 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 .hsub{margin:4px 0 10px;font-size:1rem}
 .hsum tbody tr{cursor:pointer}.hsum tbody tr:hover,.hsum tbody tr:focus{background:var(--ac2);outline:none}
 </style>
+<style id="box-outline-style">
+:where(button,select,input:not([type=checkbox]):not([type=radio]),textarea,.card,.pass,.practice-lines,.practice-input-wrap,.practice-line.active,.welcome-shell,.welcome-button,.welcome-kicker,.welcome-brand-mark,.practice-toolbar,.result-grid>div,.t-stat,.time-up-box,#test-results,.g-stat,#game #sky,.g-ov-card,.g-result>div,.p-stat,.p-done,.p-done-grid>div,#wrsky,.g-box,.sc-tile,.res-sec,.cmp-text,.hs>div,.hbars,.res-name,.hist-box,.dl-box,.dl-info,.dl-bkash,.dl-num,.dl-receipt,.dl-pass-box,#learn #lL,#learn #lR,#learn .big,.k,.dl-btn-full){outline:1px solid color-mix(in srgb,var(--ac) 14%,transparent);outline-offset:1px}
+</style>
 </head><body>
 <section class="welcome-screen" id="welcome" aria-labelledby="welcome-title">
 <div class="welcome-shell">
@@ -435,7 +438,10 @@ textarea,input{width:100%;font:inherit;font-size:1.2rem;background:var(--bg);col
 <p class="no hide" id="converter-warning" role="alert"></p>
 
 <section id="learn" class="card lw"><div id="lL"><div class="seg" id="ls" style="margin-bottom:10px"><button data-s="a" class="on">অক্ষর</button><button data-s="j">যুক্তবর্ণ</button><button data-s="r">রেফ (র্)</button><button data-s="rf">র-ফলা (্র)</button><button data-s="y">য-ফলা (্য)</button><button data-s="t">তিন অক্ষরের যুক্ত</button></div><div class="grid" id="lg"></div></div><div id="lR">
-<div id="ld" style="margin-top:14px"><div class="letter-line"><div class="big" id="lc">অ</div><span class="decomp hide" id="lc-parts"></span></div><p class="mu" style="text-align:center" id="lh"></p><input id="li" placeholder="এখানে অক্ষরটি টাইপ করুন" autocomplete="off"><p id="lr" style="text-align:center;font-weight:600"></p></div><div id="kb"></div><div id="fg"></div><p class="mu" id="ks" style="text-align:center"></p></div></section>
+<div id="ld" style="margin-top:14px"><div class="letter-line"><div class="big" id="lc">অ</div><span class="decomp hide" id="lc-parts"></span></div><p class="mu" style="text-align:center" id="lh"></p><input id="li" placeholder="এখানে অক্ষরটি টাইপ করুন" autocomplete="off"><p id="lr" style="text-align:center;font-weight:600"></p></div>
+<div class="finger-guide-toolbar"><label class="finger-guide-toggle"><input id="finger-guide-toggle" type="checkbox" checked><span class="finger-guide-switch" aria-hidden="true"></span><span>Show Finger Guide / হাতের গাইড</span></label></div>
+<div id="keyboard-stage" class="keyboard-stage"><div id="kb"></div><svg id="finger-guide" aria-hidden="true" focusable="false"><g id="finger-guide-palms"></g><g id="finger-guide-fingers"></g></svg></div>
+<div id="fg"></div><p class="mu" id="ks" style="text-align:center"></p></div></section>
 
 <section id="game" class="card hide" hidden><div class="g-wrap"><div class="seg g-switch" id="gmode"><button class="on" data-g="balloon">🎈 বেলুন গেম</button><button data-g="rain">🌧️ শব্দ বৃষ্টি</button><button data-g="car">🏎️ গাড়ির দৌড়</button><button data-g="scr">🔀 শব্দ জোড়া লাগান</button><button data-g="spd">⚡ স্পিড রাউন্ড</button></div>
 <div id="g-balloon">
@@ -520,7 +526,7 @@ function applyFont(){const choice=$('#font-select').value,legacy=choice=='sutonn
 function applyFontSize(){const size=$('#font-size-select').value+'pt';['li','gi','ti','wri','cri','sri','spi','tp','practice-input'].forEach(id=>$('#'+id).style.fontSize=size)}
 $('#font-select').addEventListener('change',applyFont);$('#font-size-select').addEventListener('change',applyFontSize);applyFont();applyFontSize();
 $('#enter-app').addEventListener('click',()=>{$('#welcome').classList.add('hide');$('#path-menu').classList.remove('hide')});
-$('#enter-typing').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#app').classList.remove('hide');$('#li').focus()});
+$('#enter-typing').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#app').classList.remove('hide');$('#li').focus();requestAnimationFrame(renderFingerGuide)});
 $('#back-welcome').addEventListener('click',()=>{$('#path-menu').classList.add('hide');$('#welcome').classList.remove('hide')});
 const startupView=new URLSearchParams(location.search).get('view');
 if(startupView==='quiz'||startupView==='typing'||startupView==='menu'){
@@ -549,12 +555,12 @@ let ansiPhysicalKeys=[],ansiPhysicalActive=false,ansiPhysicalText='';
 function resetAnsiPhysicalInput(){ansiPhysicalKeys=[];ansiPhysicalActive=false;ansiPhysicalText=''}
 function rememberAnsiPhysicalKey(e){if(lay!='ansi'||e.target!==$('#li')||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||isSpaceKey(e))return;if(e.key=='Backspace'){if(ansiPhysicalActive){ansiPhysicalKeys.pop();ansiPhysicalText=ansiPhysicalKeys.reduce((v,k)=>bijoyText(v,k),'')}return}const key=physicalBijoyKey(e);if(key&&M[key]){if(!ansiPhysicalActive){if($('#li').value){resetAnsiPhysicalInput();return}ansiPhysicalActive=true}ansiPhysicalKeys.push(key);ansiPhysicalText=ansiPhysicalKeys.reduce((v,k)=>bijoyText(v,k),'')}else if(e.key.length==1||['ArrowLeft','ArrowRight','Home','End','Delete'].includes(e.key))resetAnsiPhysicalInput()}
 document.addEventListener('keydown',rememberAnsiPhysicalKey,true);
-function learnTypedText(text){if(lay!='ansi')return text;const values=[];if(ansiPhysicalActive){const expectedKeys=seqOf(cur);if(expectedKeys.length===ansiPhysicalKeys.length&&expectedKeys.every((key,index)=>key===ansiPhysicalKeys[index]))return normalizeTypedBangla(cur);values.push(normalizeTypedBangla(ansiPhysicalText))}values.push(normalizeTypedBangla(typedText(text)));const target=normalizeTypedBangla(cur);if(values.some(v=>v===target))return target;const partials=values.filter(v=>isCorrectPartial(v,target));if(partials.length)return partials.sort((a,b)=>[...b].length-[...a].length)[0];return values[values.length-1]||''}
+function learnTypedText(text){if(lay!='ansi')return text;const values=[];if(ansiPhysicalActive){const expectedKeys=bijoyPhysicalSequence(cur);if(expectedKeys.length===ansiPhysicalKeys.length&&expectedKeys.every((key,index)=>key===ansiPhysicalKeys[index]))return normalizeTypedBangla(cur);values.push(normalizeTypedBangla(ansiPhysicalText))}values.push(normalizeTypedBangla(typedText(text)));const target=normalizeTypedBangla(cur);if(values.some(v=>v===target))return target;const partials=values.filter(v=>isCorrectPartial(v,target));if(partials.length)return partials.sort((a,b)=>[...b].length-[...a].length)[0];return values[values.length-1]||''}
 [ 'li','gi','ti','wri','cri','sri','spi','stu-name'].forEach(i=>$('#'+i).addEventListener('keydown',e=>bijoy(e.target,e)));
 // UI
 function note(){$('#note').textContent=lay=='ansi'?'Bijoy Classic নির্বাচন করুন; Sutonny MJ ইনস্টল রাখুন; সঠিক অক্ষর টাইপের পর Space চাপুন।':'Unicode মোডের ফন্ট: Hind Siliguri · Noto Sans Bengali · Nikosh/Nishosh · Kalpurush · Arial Unicode MS'}
 $('#lay').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lay=l;if(l=='ansi'&&!['sutonny','tonny'].includes($('#font-select').value))$('#font-select').value='sutonny';[...$('#lay').children].forEach(b=>b.classList.toggle('on',b.dataset.l==l));note();applyFont();updateAnsiConverterWarning();pick(cur);['li','gi','ti','wri','cri','sri','spi'].forEach(id=>$('#'+id).value='');np()};
-$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;[...$('#tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t==t));['learn','game','test','practice'].forEach(s=>{const active=s===t&&(s!=='test'||!done);const panel=$('#'+s);panel.hidden=!active;panel.classList.toggle('hide',!active)});const results=$('#test-results'),showResults=t==='test'&&done;results.hidden=!showResults;results.classList.toggle('hide',!showResults);if(t!='test')$('#time-up-modal').classList.add('hide');if(t!='game'&&typeof resetAllGames=='function')resetAllGames()};
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;[...$('#tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t==t));['learn','game','test','practice'].forEach(s=>{const active=s===t&&(s!=='test'||!done);const panel=$('#'+s);panel.hidden=!active;panel.classList.toggle('hide',!active)});const results=$('#test-results'),showResults=t==='test'&&done;results.hidden=!showResults;results.classList.toggle('hide',!showResults);if(t!='test')$('#time-up-modal').classList.add('hide');if(t!='game'&&typeof resetAllGames=='function')resetAllGames();if(t==='learn')requestAnimationFrame(renderFingerGuide)};
 const PRACTICE_TOPICS=[
 {title:'পাঠ ১ · ত ও ন ফলকের অভ্যাস',lines:['ততত ননন ততত ননন ততত ননন','ননন ততত ননন ততত ননন ততত','তন নত তন নত নত তন নত তন']},
 {title:'পাঠ ১ · র ও স ফলকের অভ্যাস',lines:['ররর সসস ররর সসস ররর সসস','সসস ররর সসস ররর সসস ররর','রস সর রস সর সর রস সর রস']},
@@ -675,21 +681,94 @@ $('#hist-close').onclick=()=>$('#hist-modal').classList.add('hide');
 $('#hist-modal').onclick=e=>{if(e.target.id==='hist-modal')$('#hist-modal').classList.add('hide')};
 // learn
 let cur='অ',letterSection='a';$('#lg').innerHTML=L.map(c=>`<button>${c}</button>`).join('');
-const R=['`1234567890-=','qwertyuiop[]',"asdfghjkl;'"+String.fromCharCode(92),'zxcvbnm,./'],FM=[['LP','LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP']];
+const R=['`1234567890-=','qwertyuiop[]'+String.fromCharCode(92),"asdfghjkl;'","zxcvbnm,./"],FM=[['LP','LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP','RP'],['LP','LR','LM','LI','LI','RI','RI','RM','RR','RP']];
 const ANSI_SHIFTED_KEYS={'7':'&',';':':','\\':'|'},BIJOY_KEY_LABELS={},BIJOY_SHIFT_LABELS={};
 function bijoyKeyOutput(key){return ({A:'ঋ',X:'ঔ'})[key]||M[key]||''}
 [...R.join('')].forEach(key=>{BIJOY_KEY_LABELS[key]=bijoyKeyOutput(key);const shifted=ANSI_SHIFTED_KEYS[key]||(/^[a-z]$/.test(key)?key.toUpperCase():'');BIJOY_SHIFT_LABELS[key]=shifted?bijoyKeyOutput(shifted):''});
 const FC=['LP','LR','LM','LI','LT','RT','RI','RM','RR','RP'],FB=['কনিষ্ঠা','অনামিকা','মধ্যমা','তর্জনী','বুড়ো'],FH=[36,46,54,46,30];
-function kb(step){const c=cur;const s=seqOf(c);
+const GUIDE_HOME_CODES={LP:'KeyA',LR:'KeyS',LM:'KeyD',LI:'KeyF',RI:'KeyJ',RM:'KeyK',RR:'KeyL',RP:'Semicolon'};
+const GUIDE_FINGER_CODES={
+ Backquote:'LP',Digit1:'LP',Digit2:'LR',Digit3:'LM',Digit4:'LI',Digit5:'LI',Digit6:'RI',Digit7:'RI',Digit8:'RM',Digit9:'RR',Digit0:'RP',Minus:'RP',Equal:'RP',Backspace:'RP',
+ KeyQ:'LP',KeyW:'LR',KeyE:'LM',KeyR:'LI',KeyT:'LI',KeyY:'RI',KeyU:'RI',KeyI:'RM',KeyO:'RR',KeyP:'RP',BracketLeft:'RP',BracketRight:'RP',Backslash:'RP',
+ Tab:'LP',CapsLock:'LP',KeyA:'LP',KeyS:'LR',KeyD:'LM',KeyF:'LI',KeyG:'LI',KeyH:'RI',KeyJ:'RI',KeyK:'RM',KeyL:'RR',Semicolon:'RP',Quote:'RP',Enter:'RP',
+ ShiftLeft:'LP',KeyZ:'LP',KeyX:'LR',KeyC:'LM',KeyV:'LI',KeyB:'LI',KeyN:'RI',KeyM:'RI',Comma:'RM',Period:'RR',Slash:'RP',ShiftRight:'RP',
+ ControlLeft:'LP',ControlRight:'RP',MetaLeft:'LP',MetaRight:'RP',AltLeft:'LT',AltRight:'RT'
+};
+const GUIDE_HOME_FINGERS=['LP','LR','LM','LI','LT','RT','RI','RM','RR','RP'];
+const GUIDE_KEY_CODES={'`':'Backquote','-':'Minus','=':'Equal','[':'BracketLeft',']':'BracketRight','\\':'Backslash',';':'Semicolon',"'":'Quote',',':'Comma','.':'Period','/':'Slash'};
+const SHIFTED_KEY_MAP={'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
+const SHIFTED_KEY_LABELS={'`':'~','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+','[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?'};
+const FINGER_NAMES={LP:'বাম হাতের কনিষ্ঠা',LR:'বাম হাতের অনামিকা',LM:'বাম হাতের মধ্যমা',LI:'বাম হাতের তর্জনী',LT:'বাম হাতের বুড়ো আঙুল',RT:'ডান হাতের বুড়ো আঙুল',RI:'ডান হাতের তর্জনী',RM:'ডান হাতের মধ্যমা',RR:'ডান হাতের অনামিকা',RP:'ডান হাতের কনিষ্ঠা'};
+let guideExpectedCode='',guideShiftCode='',guideHeldCodes=new Set(),guidePulseCodes=new Set(),guidePulseTimer=0;
+const fingerGuideToggle=$('#finger-guide-toggle'),fingerGuideSvg=$('#finger-guide'),keyboardStage=$('#keyboard-stage');
+function keyboardCode(ch){if(/^[a-z]$/i.test(ch))return'Key'+ch.toUpperCase();if(/^[0-9]$/.test(ch))return'Digit'+ch;return GUIDE_KEY_CODES[ch]||''}
+function guideKey(code){return [...$('#kb').querySelectorAll('[data-code]')].find(key=>key.dataset.code===code)||null}
+function guideKeyPoint(code,finger){const key=guideKey(code);if(!key)return null;const stageRect=keyboardStage.getBoundingClientRect(),rect=key.getBoundingClientRect();let x=rect.left+rect.width/2;if(code==='Space')x=rect.left+rect.width*(finger==='LT'?.4:.6);return{x:x-stageRect.left,y:rect.top+rect.height/2-stageRect.top,width:rect.width}}
+const GUIDE_REFERENCE_TIPS={LP:{x:60,y:52,r:6.5,nail:'M 51,53 C 52,43 66,43 68,53 C 68,59 51,59 51,53 Z'},LR:{x:106,y:30,r:6.5,nail:'M 96,31 C 98,20 114,20 116,31 C 116,38 96,38 96,31 Z'},LM:{x:157,y:21,r:6.5,nail:'M 146,22 C 149,11 165,12 166,23 C 166,30 146,29 146,22 Z'},LI:{x:208,y:42,r:6.5,nail:'M 198,41 C 203,31 217,34 216,45 C 214,52 196,48 198,41 Z'},LT:{x:262,y:163,r:6,nail:'M 253,155 C 264,153 273,158 272,165 C 271,171 262,172 254,169 C 250,167 249,158 253,155 Z'},RP:{x:60,y:52,r:6.5,nail:'M 51,53 C 52,43 66,43 68,53 C 68,59 51,59 51,53 Z'},RR:{x:106,y:30,r:6.5,nail:'M 96,31 C 98,20 114,20 116,31 C 116,38 96,38 96,31 Z'},RM:{x:157,y:21,r:6.5,nail:'M 146,22 C 149,11 165,12 166,23 C 166,30 146,29 146,22 Z'},RI:{x:208,y:42,r:6.5,nail:'M 198,41 C 203,31 217,34 216,45 C 214,52 196,48 198,41 Z'},RT:{x:262,y:163,r:6,nail:'M 253,155 C 264,153 273,158 272,165 C 271,171 262,172 254,169 C 250,167 249,158 253,155 Z'}};
+const GUIDE_REFERENCE_CONTOUR=`M 44,344
+ C 56,300 62,265 56,225
+ C 52,195 51,165 53,138
+ C 48,110 44,76 47,52
+ C 49,37 68,36 73,51
+ C 78,70 81,102 85,128
+ L 88,128
+ C 86,92 86,54 92,30
+ C 96,14 118,15 121,32
+ C 124,56 124,92 125,124
+ L 127,124
+ C 129,86 134,45 142,20
+ C 147,5 170,7 172,24
+ C 173,50 169,88 167,124
+ L 169,124
+ C 175,92 184,60 195,40
+ C 202,26 223,31 221,47
+ C 217,74 208,108 202,142
+ C 199,158 201,176 205,188
+ C 218,170 236,154 256,150
+ C 271,147 282,155 280,168
+ C 278,180 262,192 246,208
+ C 228,226 218,250 202,270
+ C 182,294 156,310 132,344 Z`;
+function guideReferenceFingerMarkup(id){const point=GUIDE_REFERENCE_TIPS[id],thumb=id==='LT'||id==='RT';return`<g id="guide-digit-${id}" class="guide-digit" data-tip-x="${point.x}" data-tip-y="${point.y}"><g class="guide-digit-art"><path class="reference-nail" d="${point.nail}" fill="#FFF4E2" fill-opacity="${thumb?0.7:0.75}" stroke="#7C4A2D" stroke-width="1.3"></path><circle class="guide-tip" cx="${point.x}" cy="${point.y}" r="${point.r}" fill="#4F46E5"></circle></g></g>`}
+function guideReferenceHandMarkup(side,config){const gradientId=`guide-skin-${side}`,filterId=`guide-shadow-${side}`,fingerIds=side==='left'?['LT','LP','LR','LM','LI']:['RT','RP','RR','RM','RI'],mirror=side==='right'?' transform="translate(320,0) scale(-1,1)"':'';return`<g id="guide-hand-${side}" class="guide-hand-group"><g transform="translate(${config.x} ${config.y}) scale(${config.scaleX} ${config.scaleY})"><defs><linearGradient id="${gradientId}" x1="${side==='left'?'0%':'100%'}" y1="0%" x2="${side==='left'?'100%':'0%'}" y2="100%"><stop offset="0%" stop-color="#FFE3B3"></stop><stop offset="55%" stop-color="#FDD28E"></stop><stop offset="100%" stop-color="#F5B867"></stop></linearGradient><filter id="${filterId}" x="-10%" y="-10%" width="125%" height="125%"><feDropShadow dx="${side==='left'?'1.5':'-1.5'}" dy="2.5" stdDeviation="1.8" flood-color="#5C3317" flood-opacity=".20"></feDropShadow></filter></defs><g${mirror} opacity=".5" filter="url(#${filterId})"><path class="reference-contour" d="${GUIDE_REFERENCE_CONTOUR}" fill="url(#${gradientId})" stroke="#7C4A2D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></path><path class="reference-webbing" d="M 85,128 C 86,136 88,136 88,128 M 125,124 C 126,133 127,133 127,124 M 167,124 C 168,133 169,133 169,124" fill="none" stroke="#7C4A2D" stroke-width="2.4" stroke-linecap="round"></path>${fingerIds.map(guideReferenceFingerMarkup).join('')}<path class="reference-crease" d="M 88,185 C 120,176 156,182 184,198" fill="none" stroke="#7C4A2D" stroke-width="1.5" stroke-opacity=".4" stroke-linecap="round"></path></g></g></g>`}
+function guideReferenceConfig(side){const ids=side==='left'?['LP','LR','LM','LI','LT']:['RP','RR','RM','RI','RT'],codes=side==='left'?{LP:'KeyA',LR:'KeyS',LM:'KeyD',LI:'KeyF',LT:'Space'}:{RP:'Semicolon',RR:'KeyL',RM:'KeyK',RI:'KeyJ',RT:'Space'},samples=ids.map(id=>{const point=GUIDE_REFERENCE_TIPS[id],key=guideKeyPoint(codes[id],id);return key?{x:side==='right'?320-point.x:point.x,y:point.y,targetX:key.x,targetY:key.y}:null});if(samples.some(sample=>!sample))return null;const fit=(axis,points)=>{const source=points.map(sample=>sample[axis]),target=points.map(sample=>sample[`target${axis.toUpperCase()}`]),sourceMean=source.reduce((sum,value)=>sum+value,0)/source.length,targetMean=target.reduce((sum,value)=>sum+value,0)/target.length,variance=source.reduce((sum,value)=>sum+(value-sourceMean)**2,0),scale=source.reduce((sum,value,index)=>sum+(value-sourceMean)*(target[index]-targetMean),0)/variance;return{scale,offset:targetMean-scale*sourceMean}};const x=fit('x',samples.slice(0,4)),y=fit('y',samples);return{x:x.offset,y:y.offset,scaleX:x.scale,scaleY:y.scale}}
+function guideReferencePoint(side,id,config){const point=GUIDE_REFERENCE_TIPS[id],x=side==='right'?320-point.x:point.x;return{x:config.x+x*config.scaleX,y:config.y+point.y*config.scaleY}}
+function renderFingerGuide(){if(!fingerGuideToggle.checked||$('#app').classList.contains('hide')||$('#learn').classList.contains('hide'))return;const stageRect=keyboardStage.getBoundingClientRect();if(!stageRect.width||!stageRect.height)return;const configs={left:guideReferenceConfig('left'),right:guideReferenceConfig('right')};if(!configs.left||!configs.right)return;const geometryKey=[stageRect.width,stageRect.height,configs.left.x,configs.left.y,configs.left.scaleX,configs.left.scaleY,configs.right.x,configs.right.y,configs.right.scaleX,configs.right.scaleY].map(value=>Number(value).toFixed(2)).join('|');if(fingerGuideSvg.dataset.geometry!==geometryKey){fingerGuideSvg.setAttribute('viewBox',`0 0 ${stageRect.width} ${stageRect.height}`);$('#finger-guide-palms').innerHTML='';$('#finger-guide-fingers').innerHTML=guideReferenceHandMarkup('left',configs.left)+guideReferenceHandMarkup('right',configs.right);fingerGuideSvg.dataset.geometry=geometryKey}const destinations=new Map(),assign=(code,kind)=>{if(!code)return;const set=id=>{if(kind==='pressed'||!destinations.has(id))destinations.set(id,{code,kind})};if(code==='Space'){['LT','RT'].forEach(set);return}const id=GUIDE_FINGER_CODES[code];if(id)set(id)};guidePulseCodes.forEach(code=>assign(code,'pressed'));if(guideExpectedCode)assign(guideExpectedCode,'guided');if(guideShiftCode)assign(guideShiftCode,'guided');guideHeldCodes.forEach(code=>assign(code,'pressed'));const sides={left:['LP','LR','LM','LI','LT'],right:['RP','RR','RM','RI','RT']};Object.keys(sides).forEach(side=>{const ids=sides[side],active=ids.find(id=>destinations.has(id)),hand=$(`#guide-hand-${side}`);if(active){const destination=destinations.get(active),target=guideKeyPoint(destination.code,active),home=guideReferencePoint(side,active,configs[side]);hand.style.transform=`translate(${target.x-home.x}px, ${target.y-home.y}px)`}else hand.style.transform='';ids.forEach(id=>{const digit=$(`#guide-digit-${id}`),destination=destinations.get(id);digit.classList.toggle('is-guided',!!destination&&destination.kind==='guided');digit.classList.toggle('is-pressed',!!destination&&destination.kind==='pressed')})})}
+function guidePhysicalKey(e,down){const visible=!$('#app').classList.contains('hide')&&!$('#learn').classList.contains('hide');if(down){if(!fingerGuideToggle.checked||!visible||!e.code)return;guideHeldCodes.add(e.code)}else guideHeldCodes.delete(e.code);if(fingerGuideToggle.checked&&visible)renderFingerGuide()}
+document.addEventListener('keydown',e=>guidePhysicalKey(e,true),true);
+document.addEventListener('keyup',e=>guidePhysicalKey(e,false),true);
+$('#li').addEventListener('input',e=>{
+ if(!fingerGuideToggle.checked||guideHeldCodes.size||!guideExpectedCode||e.isComposing)return;
+ guidePulseCodes.clear();guidePulseCodes.add(guideExpectedCode);if(guideShiftCode)guidePulseCodes.add(guideShiftCode);renderFingerGuide();clearTimeout(guidePulseTimer);
+ guidePulseTimer=setTimeout(()=>{guidePulseCodes.clear();renderFingerGuide()},170)
+},true);
+fingerGuideToggle.addEventListener('change',()=>{keyboardStage.classList.toggle('guide-hidden',!fingerGuideToggle.checked);if(!fingerGuideToggle.checked){guideHeldCodes.clear();guidePulseCodes.clear()}renderFingerGuide()});
+addEventListener('resize',()=>requestAnimationFrame(renderFingerGuide));
+if('ResizeObserver'in window){new ResizeObserver(()=>requestAnimationFrame(renderFingerGuide)).observe(keyboardStage)}
+function modifierKey(label,code,finger,grow,extra){return`<i class="k modifier ${finger}${extra?' '+extra:''}" data-code="${code}" data-finger="${finger}" style="--key-grow:${grow}">${label}</i>`}
+function kb(step){const c=cur;const s=guideSequence(c);
  const t=s[Math.min(step||0,s.length-1)]||'';let k=t,sh=0;
- if(/[A-Z]/.test(t)){k=t.toLowerCase();sh=1}else if(t=='&'){k='7';sh=1}else if(t==':'){k=';';sh=1}else if(t=='^'){k='6';sh=1}else if(t=='_'){k='-';sh=1}
- let fin='';const lb=ch=>{if(lay=='ansi'){const plain=BIJOY_KEY_LABELS[ch],shifted=BIJOY_SHIFT_LABELS[ch],bangla=plain&&shifted&&plain!=shifted?plain+'·'+shifted:plain||shifted;return `<span class="k-en">${ch}</span>${bangla?`<small class="k-bn">${bangla}</small>`:''}`}const q=sh?(ch=='7'?'&':ch==';'?':':ch.toUpperCase()):ch,m=M[q];return lay!='uni'?(m=='A'?'র্':m||ch):q};
- $('#kb').innerHTML=R.map((r,i)=>'<div class="kr">'+[...r].map((ch,j)=>{const f=FM[i][j],on=ch==k;if(on)fin=f;return `<i class="k ${f}${on?' hl':''}${lay=='ansi'?' ansi':''}">${lb(ch)}</i>`}).join('')+'</div>').join('')+'<div class="kr"><i class="k sp">স্পেস</i></div>';
+ if(/[A-Z]/.test(t)){k=t.toLowerCase();sh=1}else if(Object.prototype.hasOwnProperty.call(SHIFTED_KEY_MAP,t)){k=SHIFTED_KEY_MAP[t];sh=1}
+ let fin='';const lb=ch=>{if(lay=='ansi'){const plain=BIJOY_KEY_LABELS[ch],shifted=BIJOY_SHIFT_LABELS[ch],bangla=plain&&shifted&&plain!=shifted?plain+'·'+shifted:plain||shifted;return `<span class="k-en">${ch}</span>${bangla?`<small class="k-bn">${bangla}</small>`:''}`}const q=sh?(SHIFTED_KEY_LABELS[ch]||ch.toUpperCase()):ch,m=M[q];return lay!='uni'?(m=='A'?'র্':m||ch):q};
+ const keyHTML=(ch,f)=>{const code=keyboardCode(ch),on=ch===k;if(on)fin=f;return`<i class="k ${f}${on?' hl':''}${Object.values(GUIDE_HOME_CODES).includes(code)?' home-position':''}${lay=='ansi'?' ansi':''}" data-code="${code}" data-finger="${f}">${lb(ch)}</i>`};
+ const row=(i)=>[...R[i]].slice(0,i===1?-1:undefined).map((ch,j)=>keyHTML(ch,FM[i][j])).join('');
+ fin=GUIDE_FINGER_CODES[keyboardCode(k)]||fin;
  const sf=sh&&fin?(fin[0]=='L'?'RP':'LP'):'';
- const r3=document.querySelectorAll('#kb .kr')[3];r3.insertAdjacentHTML('afterbegin',`<i class="k shf LP${sf=='LP'?' hl':''}" style="max-width:78px;flex-grow:1.7">Shift</i>`);r3.insertAdjacentHTML('beforeend',`<i class="k shf RP${sf=='RP'?' hl':''}" style="max-width:78px;flex-grow:1.7">Shift</i>`);
+ const keys=[
+  '<div class="kr">'+row(0)+modifierKey('Backspace','Backspace','RP',1.8)+'</div>',
+  '<div class="kr">'+modifierKey('Tab','Tab','LP',1.55)+row(1)+'</div>',
+  '<div class="kr">'+modifierKey('Caps Lock','CapsLock','LP',1.9)+row(2)+keyHTML(String.fromCharCode(92),'RP')+modifierKey('Enter','Enter','RP',1.9)+'</div>',
+  '<div class="kr">'+modifierKey('Shift','ShiftLeft','LP',2.45,'shf')+row(3)+modifierKey('Shift','ShiftRight','RP',2.45,'shf')+'</div>',
+  '<div class="kr">'+modifierKey('Ctrl','ControlLeft','LP',1.45)+modifierKey('⊞','MetaLeft','LP',1.15)+modifierKey('Alt','AltLeft','LT',1.15)+'<i class="k sp modifier" data-code="Space" data-finger="LT RT">স্পেস</i>'+modifierKey('AltGr','AltRight','RT',1.15)+modifierKey('☰','MetaRight','RP',1.15)+modifierKey('Ctrl','ControlRight','RP',1.45)+'</div>'
+ ];
+ $('#kb').innerHTML=keys.join('');
+ const shiftLeft=guideKey('ShiftLeft'),shiftRight=guideKey('ShiftRight');if(sf==='LP'&&shiftLeft)shiftLeft.classList.add('hl');if(sf==='RP'&&shiftRight)shiftRight.classList.add('hl');
+ guideExpectedCode=keyboardCode(k);guideShiftCode=sf==='LP'?'ShiftLeft':sf==='RP'?'ShiftRight':'';
  $('#fg').innerHTML=FC.map((f,i)=>`<div class="fn${f==fin?' hl':''}${f==sf?' s':''}${i==5?' g':''}"><b style="height:${FH[i<5?i:9-i]}px"></b>${i<5?'বাম':'ডান'} ${FB[i<5?i:9-i]}</div>`).join('');
- const nm=x=>(x[0]=='L'?'বাম হাতের ':'ডান হাতের ')+FB[FC.indexOf(x)<5?FC.indexOf(x):9-FC.indexOf(x)];
- $('#ks').textContent=lay=='ansi'&&!BIJOY_KEYS[c]?'Bijoy Classic-এ যুক্তবর্ণ টাইপ করুন':fin?(sh?'Shift ('+nm(sf)+') চেপে ':'')+nm(fin)+' দিয়ে চাপুন'+(s.length>1?` (ধাপ ${Math.min(step||0,s.length-1)+1}/${s.length})`:''):''}
+ const nm=x=>FINGER_NAMES[x]||'';
+ $('#ks').textContent=lay=='ansi'&&!BIJOY_KEYS[c]?'Bijoy Classic-এ যুক্তবর্ণ টাইপ করুন':fin?(sh?'Shift ('+nm(sf)+') চেপে ':'')+nm(fin)+' দিয়ে চাপুন'+(s.length>1?` (ধাপ ${Math.min(step||0,s.length-1)+1}/${s.length})`:''):'';
+ keyboardStage.classList.toggle('guide-hidden',!fingerGuideToggle.checked);renderFingerGuide()
+}
 function pick(c){cur=c;resetAnsiPhysicalInput();$('#lg').querySelectorAll('button').forEach(button=>{const selected=normalizeTypedBangla(button.textContent)===normalizeTypedBangla(c);button.classList.toggle('current',selected);button.setAttribute('aria-pressed',String(selected));if(selected)button.scrollIntoView({block:'nearest',behavior:'smooth'})});$('#lc').textContent=c;const parts=[...c.normalize('NFD')].filter(ch=>ch!='্'),showParts=(letterSection=='j'||letterSection=='t')&&parts.length>1;$('#lc-parts').textContent=showParts?'= '+parts.join(' + '):'';$('#lc-parts').classList.toggle('hide',!showParts);$('#lh').innerHTML=hint(c);$('#lr').textContent='';$('#lr').className='';$('#li').value='';setFieldFont($('#li'));okL=0;okLValue='';kb(0)}
 let okL=0,okLValue='';
 function normalizeTypedBangla(text){return String(text||'').replace(/[\u200C\u200D\uFEFF]/g,'').normalize('NFC')}
@@ -700,7 +779,7 @@ function isSpaceKey(e){return e.code==='Space'||e.key===' '||e.key==='Spacebar'|
 document.addEventListener('keydown',e=>{const input=e.target===$('#li'),learnVisible=!$('#learn').classList.contains('hide'),isSpace=isSpaceKey(e);if(!learnVisible)return;if(!input&&e.target!==document.body&&e.target!==document.documentElement&&!isSpace)return;if(lay=='ansi'&&!canConvertAnsi()){if(isSpace)e.preventDefault();return}if(isSpace){e.preventDefault();if(!e.repeat)queueSpaceAdvance();return}if(lay=='ansi'&&(e.isComposing||e.keyCode===229||e.key=='Process'))return},true);
 document.addEventListener('keyup',e=>{if(!$('#learn').classList.contains('hide')&&isSpaceKey(e)){e.preventDefault();queueSpaceAdvance()}},true);
 $('#lg').onclick=e=>{if(e.target.tagName=='BUTTON'){pick(e.target.textContent);$('#li').focus()}};
-function highlightSpace(){document.querySelectorAll('#kb .k').forEach(k=>k.classList.remove('hl'));$('#kb .sp').classList.add('hl');$('#ks').textContent='স্পেস চাপুন';document.querySelectorAll('#fg .fn').forEach(f=>f.classList.remove('hl','s'));document.querySelectorAll('#fg .fn')[4].classList.add('hl')}
+function highlightSpace(){document.querySelectorAll('#kb .k').forEach(k=>k.classList.remove('hl'));$('#kb .sp').classList.add('hl');guideExpectedCode='Space';guideShiftCode='';$('#ks').textContent='স্পেস চাপুন';document.querySelectorAll('#fg .fn').forEach(f=>f.classList.remove('hl','s'));document.querySelectorAll('#fg .fn')[4].classList.add('hl');renderFingerGuide()}
 $('#li').oninput=e=>{if(!canConvertAnsi())return;if(okL){if(lay=='ansi'&&/[ \u00A0]$/.test(e.target.value))queueSpaceAdvance();e.target.value=okLValue;prepareFieldInput(e.target);return}prepareFieldInput(e.target);const raw=e.target.value,hadTrailingSpace=lay=='ansi'&&/[ \u00A0]$/.test(raw),inputValue=lay=='ansi'?raw.replace(/[ \u00A0]+$/,''):raw;$('#lr').textContent='';$('#lr').className='';const v=normalizeTypedBangla(lay=='ansi'?learnTypedText(inputValue):inputValue);kb(v.length);if(v===normalizeTypedBangla(cur)){okL=1;e.target.value=cur;setFieldFont(e.target);okLValue=e.target.value;$('#lr').textContent='✅ সঠিক! পরের অক্ষরে যেতে স্পেস চাপুন';$('#lr').className='ok';highlightSpace()}else if(hadTrailingSpace){$('#lr').textContent='❌ ভুল হয়েছে, আবার চেষ্টা করুন';$('#lr').className='no'}else if(lay!='ansi'&&v.length>7)e.target.value=''};
 // game
 let bs=[],sc=0,lv=1,lf=5,run=0,paused=0,tm,sp,best=0;const cols=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899'];
@@ -893,9 +972,11 @@ const J='ক্ষ ক্ক ক্ট ক্ত ক্র ক্ল ক্স �
 const LS={a:L,j:J,r:'র্ক র্খ র্গ র্ঘ র্চ র্জ র্ট র্ড র্ণ র্ত র্থ র্দ র্ধ র্ন র্প র্ফ র্ব র্ভ র্ম র্য র্ল র্শ র্ষ র্স র্হ'.split(' '),rf:'ক্র খ্র গ্র ঘ্র ট্র ড্র ত্র থ্র দ্র ধ্র ন্র প্র ফ্র ব্র ভ্র ম্র শ্র স্র হ্র'.split(' '),y:'ক্য খ্য গ্য ঘ্য চ্য জ্য ট্য ড্য ণ্য ত্য থ্য দ্য ধ্য ন্য প্য ব্য ভ্য ম্য ল্য শ্য ষ্য স্য হ্য'.split(' '),t:'ক্ষ্ম ক্ষ্ণ ঙ্ক্ষ ঙ্ক্ত ন্ত্র ন্ত্য ন্দ্র ম্ব্র স্ত্র স্ক্র স্ট্র ষ্ট্র স্প্র ত্ত্ব ন্ধ্য ন্ড্র ম্প্র ষ্ট্য'.split(' ')};
 function setList(a){CL=a;$('#lg').innerHTML=a.map(c=>`<button>${c}</button>`).join('');pick(a[0])}
 $('#ls').onclick=e=>{const s=e.target.dataset.s;if(!s)return;letterSection=s;[...$('#ls').children].forEach(b=>b.classList.toggle('on',b.dataset.s==s));setList(LS[s])};
-function seqOf(c){c=c.normalize('NFC');if(lay=='ansi'){const independent=ANSI_INDEPENDENT_VOWELS[c];if(independent)return[...independent];if(BIJOY_KEYS[c])return[...BIJOY_KEYS[c]];const a=[...c.normalize('NFD')],r=[];if(a[0]=='র'&&a[1]=='্'){for(let i=2;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(BIJOY_KEYS[a[i]]||'?')}r.push('A');return r}for(let i=0;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(BIJOY_KEYS[a[i]]||'?')}return r}if(lay!='uni'){for(const p in VOW)if(VOW[p]==c)return[K[p[0]],K[p[1]]];if(K[c])return[K[c]];const r=[],a=[...c];if(a[0]=='র'&&a[1]=='্'&&a.length==3)return[K[a[2]],'A'];for(let i=0;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(K[a[i]]||'?')}return r}
+function bijoyPhysicalSequence(c){c=c.normalize('NFC');for(const p in VOW)if(VOW[p]==c)return[K[p[0]],K[p[1]]];if(K[c])return[K[c]];const r=[],a=[...c];if(a[0]=='র'&&a[1]=='্'&&a.length==3)return[K[a[2]],'A'];for(let i=0;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(K[a[i]]||'?')}return r}
+function seqOf(c){c=c.normalize('NFC');if(lay=='ansi'){const independent=ANSI_INDEPENDENT_VOWELS[c];if(independent)return[...independent];if(BIJOY_KEYS[c])return[...BIJOY_KEYS[c]];const a=[...c.normalize('NFD')],r=[];if(a[0]=='র'&&a[1]=='্'){for(let i=2;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(BIJOY_KEYS[a[i]]||'?')}r.push('A');return r}for(let i=0;i<a.length;i++){if(a[i]=='্'&&a[i+1]=='র'){r.push('z');i++}else if(a[i]=='্'&&a[i+1]=='য'){r.push('Z');i++}else r.push(BIJOY_KEYS[a[i]]||'?')}return r}if(lay!='uni')return bijoyPhysicalSequence(c);
  if(PH[c])return PH[c].split('');if(c[0]=='র'&&c[1]=='্'&&c.length==3)return['r','r',...(PH[c[2]]||'').split('')];return[...c].flatMap(ch=>ch=='্'?[',',',']:(PH[ch]||'').split(''))}
-function hint(c){const s=seqOf(c);if(lay=='ansi'){const keyName=k=>k=='&'?'Shift+7':k==':'?'Shift+;':/[A-Z]/.test(k)?'Shift+'+k:k;return s.length?'Bijoy Classic (ধাপে ধাপে): '+s.map(keyName).join(' → '):'Bijoy Classic + Sutonny MJ-তে যুক্তবর্ণ টাইপ করুন'}if(lay!='uni'){const keys=s.map(k=>k=='A'?'Shift+A':k).join(' + '),a=[...c.normalize('NFD')];if(a[0]=='র'&&a[1]=='্'&&a.length==3)return '<span class="hint-label hint-label-primary">বিজয় বায়ান্ন:</span> '+keys+' · <span class="hint-label hint-label-secondary">বিকল্প নিয়ম (ইউনিকোড):</span> র + g (হসন্ত) + '+a[2];return 'বিজয়: '+keys}return 'অভ্র/ফোনেটিক কিবোর্ডে: '+s.join('')}
+function guideSequence(c){return lay=='ansi'?bijoyPhysicalSequence(c):seqOf(c)}
+function hint(c){const s=guideSequence(c);if(lay=='ansi'){const keyName=k=>/[A-Z]/.test(k)?'Shift+'+k:Object.prototype.hasOwnProperty.call(SHIFTED_KEY_MAP,k)?'Shift+'+SHIFTED_KEY_MAP[k]:k;return s.length?'Bijoy Classic (ধাপে ধাপে): '+s.map(keyName).join(' → '):'Bijoy Classic + Sutonny MJ-তে যুক্তবর্ণ টাইপ করুন'}if(lay!='uni'){const keys=s.map(k=>k=='A'?'Shift+A':k).join(' + '),a=[...c.normalize('NFD')];if(a[0]=='র'&&a[1]=='্'&&a.length==3)return '<span class="hint-label hint-label-primary">বিজয় বায়ান্ন:</span> '+keys+' · <span class="hint-label hint-label-secondary">বিকল্প নিয়ম (ইউনিকোড):</span> র + g (হসন্ত) + '+a[2];return 'বিজয়: '+keys}return 'অভ্র/ফোনেটিক কিবোর্ডে: '+s.join('')}
 note();pick('অ');np();
  
 </script><style>
@@ -1023,6 +1104,164 @@ input,textarea,select{font-size:16px}
   .result-grid{grid-template-columns:1fr 1fr}
   .mode-card strong{font-size:1.12rem}
   #learn .big{width:68px;min-width:68px;height:68px;font-size:2.2rem}
+}
+</style>
+<style id="saas-design-system">
+:root{--bg:#f6f8fb;--card:#fff;--tx:#182230;--mu:#68778a;--ac:#12856e;--ac2:#e8f6f1;--bd:#e2e8f0;--bad:#c94650}
+:root[data-theme="dark"]{--bg:#101820;--card:#18232e;--tx:#e8eef5;--mu:#9aa9b8;--ac:#54c9a7;--ac2:#1d3b35;--bd:#2b3a47;--bad:#ff8585;color-scheme:dark}
+body{background:var(--bg);color:var(--tx)}
+button,select,textarea,input{border-color:var(--bd);border-radius:11px}
+button,select{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+button:not(:disabled):hover{border-color:color-mix(in srgb,var(--ac) 42%,var(--bd))}
+button.on:not(:disabled):hover{background:color-mix(in srgb,var(--ac) 90%,#000)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 32%,transparent);outline-offset:2px}
+.welcome-screen{background:var(--bg);color:var(--tx);padding:24px}
+.welcome-shell{min-height:min(720px,calc(100vh - 48px));padding:28px 34px 30px;border:1px solid var(--bd);border-radius:24px;background:var(--card);box-shadow:0 12px 40px rgba(24,34,48,.07)}
+.welcome-bismillah{border-color:var(--bd)}
+.bismillah-ar{color:var(--ac);text-shadow:none}
+.bismillah-bn{color:var(--mu)}
+.welcome-nav{color:var(--mu);letter-spacing:.04em;text-transform:none}
+.welcome-brand-mark{border:0;border-radius:12px;background:var(--ac);color:#fff;box-shadow:0 4px 10px rgba(18,133,110,.16)}
+.welcome-kicker{border:1px solid color-mix(in srgb,var(--ac) 18%,var(--bd));background:var(--ac2);color:var(--ac);box-shadow:none;letter-spacing:0}
+.welcome-kicker:before{color:var(--ac)}
+.welcome-copy h1{font-family:inherit;font-weight:700;letter-spacing:-.025em;color:var(--tx)}
+.welcome-copy h1 span{color:var(--ac);font-style:normal;letter-spacing:-.02em}
+.welcome-bangla{color:var(--tx)}
+.welcome-description,.choice-content>p{color:var(--mu)}
+.welcome-button{border:1px solid var(--ac);border-radius:11px;background:var(--ac);color:#fff;box-shadow:0 4px 12px rgba(18,133,110,.15)}
+.welcome-button:hover{background:color-mix(in srgb,var(--ac) 90%,#000);color:#fff}
+.welcome-actions #open-dl-welcome{background:var(--card)!important;color:var(--ac)!important;border-color:var(--bd)!important}
+.welcome-actions #open-dl-welcome:hover{background:var(--ac2)!important}
+.welcome-photo-wrap{width:min(100%,390px);padding:9px;border:1px solid var(--bd);border-radius:22px;background:var(--bg);box-shadow:0 10px 28px rgba(24,34,48,.08)}
+.welcome-photo-wrap:before{display:none}
+.welcome-photo{height:clamp(320px,48vh,460px);border-radius:15px;filter:none}
+.welcome-photo-caption{right:18px;bottom:18px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx);letter-spacing:.06em}
+.welcome-footer{border-color:var(--bd);color:var(--mu);letter-spacing:0}
+.choice-content h1{color:var(--tx);font-size:clamp(2rem,4vw,3rem)}
+.mode-card{min-height:180px;border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);box-shadow:0 5px 18px rgba(24,34,48,.045)}
+.mode-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 42%,var(--bd));background:var(--card);box-shadow:0 10px 26px rgba(24,34,48,.08)}
+.mode-card .mode-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--ac2)}
+.mode-card .mode-desc{color:var(--mu)}
+.mode-card .mode-go{color:var(--ac)}
+.welcome-back{color:var(--ac)}
+.w{max-width:1120px;padding:22px 24px}
+.top{margin-bottom:14px;padding:14px 18px;border:1px solid var(--bd);border-radius:18px;background:var(--card);box-shadow:0 4px 16px rgba(24,34,48,.035)}
+.top-controls{gap:8px}
+.theme-toggle,.font-control select{border-radius:10px;background:var(--card);color:var(--tx)}
+.font-control select{border-color:var(--bd);font:inherit}
+.tabs{gap:6px;padding:5px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.tabs button{border-color:transparent;border-radius:10px}
+.tabs button.on{background:var(--ac);color:#fff}
+.card,.practice-toolbar,.practice-input-wrap,.practice-lines,.t-stat,.p-stat,.g-stat,.result-grid>div,.res-sec,.hs>div,.cmp-text,.res-name{border-color:var(--bd);border-radius:16px;box-shadow:0 4px 16px rgba(24,34,48,.035)}
+#learn.card,#game.card,#test-results{background:var(--card)}
+#learn .seg,#test>.seg,#practice .practice-toolbar{border:1px solid var(--bd);border-radius:13px;background:var(--card)}
+#learn .grid button{border-radius:10px;background:var(--card)}
+#learn .grid button.current{background:var(--ac);color:#fff}
+#learn .finger-guide-toolbar{display:flex;justify-content:flex-end;max-width:760px;margin:12px auto 0}
+.finger-guide-toggle{position:relative;display:inline-flex;align-items:center;gap:9px;color:var(--mu);font-size:.86rem;font-weight:600;cursor:pointer}
+.finger-guide-toggle input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.finger-guide-switch{position:relative;width:38px;height:22px;flex:none;border:1px solid var(--bd);border-radius:99px;background:var(--bd);transition:background .18s,border-color .18s}
+.finger-guide-switch:after{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);content:"";transition:transform .18s}
+.finger-guide-switch,.finger-guide-toggle>span:last-child{pointer-events:none}
+.finger-guide-toggle input:checked+.finger-guide-switch{border-color:var(--ac);background:var(--ac)}
+.finger-guide-toggle input:checked+.finger-guide-switch:after{transform:translateX(16px)}
+.finger-guide-toggle input:focus-visible+.finger-guide-switch{outline:3px solid color-mix(in srgb,var(--ac) 32%,transparent);outline-offset:2px}
+#learn .keyboard-stage{position:relative;width:min(760px,100%);margin:7px auto 0;padding-bottom:170px}
+#learn #kb{position:relative;z-index:2;width:100%;max-width:none;margin:0;overflow:visible}
+#learn .keyboard-stage .kr{display:flex;gap:3px;margin:4px 0;padding:0;overflow:visible}
+#learn .keyboard-stage .kr .k{flex:1 1 0;max-width:none;min-width:0;height:clamp(34px,4vw,48px);padding:2px 1px;border-radius:7px;font-size:clamp(.62rem,1.05vw,.92rem);line-height:1.15}
+#learn .keyboard-stage .kr .k.modifier{flex-grow:var(--key-grow,1.5);font-size:clamp(.52rem,.85vw,.76rem);white-space:nowrap}
+#learn .keyboard-stage .kr .k.sp{flex:7 1 0;max-width:none}
+#learn .keyboard-stage .kr .k.home-position{background:var(--ac2);border-color:color-mix(in srgb,var(--ac) 25%,var(--bd))}
+#learn .keyboard-stage .kr .k.hl{position:relative;z-index:1;background:var(--ac);color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 22%,transparent)}
+#finger-guide{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible;pointer-events:none}
+.keyboard-stage.guide-hidden #finger-guide{display:none}
+.guide-hand-group{transition:transform .28s cubic-bezier(.2,.7,.25,1);transform-box:view-box;transform-origin:0 0}
+.guide-digit{transition:transform .24s cubic-bezier(.2,.7,.25,1),filter .2s;transform-box:view-box;transform-origin:0 0}
+.guide-digit-art{transition:transform .16s ease-out;transform-box:fill-box;transform-origin:center bottom}
+.guide-digit.is-pressed .guide-digit-art{transform:translateY(4px) scale(.97)}
+.guide-digit.is-guided{filter:drop-shadow(0 1px 3px rgba(18,133,110,.28))}
+.guide-digit.is-pressed{filter:drop-shadow(0 0 5px rgba(18,133,110,.62))}
+.guide-tip{fill:var(--ac);stroke:#fff;stroke-width:2;opacity:0;transition:opacity .15s;vector-effect:non-scaling-stroke}
+.guide-digit.is-pressed .guide-tip{opacity:1;filter:drop-shadow(0 0 4px var(--ac))}
+.guide-digit-art{pointer-events:none}
+.reference-nail{stroke-linecap:round;stroke-linejoin:round}
+.guide-hand-group .guide-digit.is-guided .reference-nail{filter:drop-shadow(0 0 4px rgba(18,133,110,.55))}
+.guide-hand-group .guide-digit.is-pressed .guide-digit-art{transform:translateY(4px) scale(.97)}
+.guide-hand-group .guide-tip{fill:#4F46E5;stroke:none;stroke-width:0;opacity:.9}
+.guide-hand-group .guide-digit.is-pressed .guide-tip{opacity:1;filter:drop-shadow(0 0 5px #4F46E5)}
+#learn #fg{position:relative;z-index:4}
+#test .pass,#practice .practice-lines{border-color:var(--bd);border-radius:14px;background:var(--card);box-shadow:0 3px 12px rgba(24,34,48,.035)}
+#test #ti,#practice .practice-input-wrap textarea{border-color:var(--bd);border-radius:12px;background:var(--card)}
+#test-results:not(.hide){border-color:var(--bd);border-radius:18px;background:var(--card)}
+.g-box{border-color:var(--bd);border-radius:16px;background:var(--bg)}
+.g-ov-card{border-color:var(--bd);border-radius:18px;box-shadow:0 12px 34px rgba(24,34,48,.12)}
+.dl-box{border-color:var(--bd);border-radius:18px;box-shadow:0 14px 42px rgba(24,34,48,.14)}
+:where(button,select,input:not([type=checkbox]):not([type=radio]),textarea,.card,.pass,.practice-lines,.practice-input-wrap,.practice-line.active,.welcome-shell,.welcome-button,.welcome-kicker,.welcome-brand-mark,.practice-toolbar,.result-grid>div,.t-stat,.time-up-box,#test-results,.g-stat,#game #sky,.g-ov-card,.g-result>div,.p-stat,.p-done,.p-done-grid>div,#wrsky,.g-box,.sc-tile,.res-sec,.cmp-text,.hs>div,.hbars,.res-name,.hist-box,.dl-box,.dl-info,.dl-bkash,.dl-num,.dl-receipt,.dl-pass-box,#learn #lL,#learn #lR,#learn .big,.k,.dl-btn-full){outline:0}
+@media(max-width:760px){
+  .welcome-screen{padding:12px}
+  .welcome-shell{min-height:calc(100dvh - 24px);padding:20px}
+  .welcome-hero{gap:24px;padding:30px 2px}
+  .welcome-copy h1{font-size:clamp(2.8rem,11vw,4.8rem)}
+  .welcome-photo-wrap{width:min(78%,330px)}
+  .welcome-photo{height:clamp(280px,44vh,390px)}
+  .mode-card{min-height:145px}
+  .w{padding:12px}
+  .top{padding:12px;border-radius:15px}
+  #learn .keyboard-stage{padding-bottom:145px}
+  #learn .keyboard-stage .kr{gap:2px;margin:3px 0}
+  #learn .keyboard-stage .kr .k{height:clamp(30px,8.5vw,36px);font-size:clamp(.52rem,2.1vw,.7rem)}
+  #learn .keyboard-stage .kr .k.modifier{font-size:clamp(.42rem,1.7vw,.58rem)}
+  #learn .finger-guide-toolbar{margin-top:8px}
+}
+@media(max-width:390px){
+  .welcome-shell{padding:14px}
+  .welcome-photo-wrap{width:min(72%,270px)}
+  .welcome-photo{height:300px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,select,.mode-card,.welcome-button{transition:none}
+}
+@media (min-width:821px) and (max-height:900px){
+  #app>.w{padding:6px 16px}
+  .top{gap:8px;margin-bottom:8px;padding:8px 12px}
+  .top-controls{gap:6px}
+  .tabs{padding:3px;margin-bottom:7px!important}
+  .tabs button{padding:5px 10px}
+  .mode-note{margin-bottom:5px}
+  #learn.lw{margin-top:4px;padding:12px;gap:12px}
+  #learn #lL{max-height:none;min-height:0;padding:10px}
+  #learn #ls{gap:4px;margin-bottom:6px!important}
+  #learn #ls button{padding:3px 8px;font-size:.82rem}
+  #learn .grid{gap:5px}
+  #learn .grid button{height:38px;font-size:1.1rem}
+  #learn #lR{min-height:0;padding:9px 12px}
+  #learn #ld{margin-top:0!important}
+  #learn .letter-line{gap:10px}
+  #learn .big{min-width:84px;height:84px;font-size:3rem;border-radius:16px}
+  #learn #lh{margin:4px 0 6px}
+  #learn #li{height:38px;padding:6px 10px;font-size:1rem}
+  #learn #lr{min-height:1em;margin:4px 0}
+  #learn .finger-guide-toolbar{margin-top:4px}
+  #learn .keyboard-stage{margin-top:4px;padding-bottom:112px}
+  #learn .keyboard-stage .kr{gap:2px;margin:2px 0}
+  #learn .keyboard-stage .kr .k{height:clamp(30px,4.2vh,36px);font-size:clamp(.55rem,1vw,.8rem)}
+  #learn .keyboard-stage .kr .k.modifier{font-size:clamp(.46rem,.8vw,.68rem)}
+  #learn #fg{height:52px;margin-top:4px}
+  #learn #ks{font-size:.78rem;line-height:1.2;margin:3px 0}
+}
+@media (min-width:821px) and (max-height:800px){
+  #app>.w{padding-top:2px;padding-bottom:2px}
+  .top{margin-bottom:4px;padding:4px 8px}
+  .tabs{margin-bottom:4px!important}
+  .tabs button{padding:4px 8px}
+  .mode-note{margin-bottom:2px}
+  #learn.lw{margin-top:0;padding:6px}
+  #learn #lR{padding:4px 8px}
+  #learn .keyboard-stage{padding-bottom:clamp(68px,calc(30dvh - 144px),80px)}
+  #learn .keyboard-stage .kr .k{height:clamp(25px,calc(15dvh - 88px),30px)}
+  #learn #fg{height:clamp(34px,calc(10dvh - 38px),42px)}
 }
 </style>
 
