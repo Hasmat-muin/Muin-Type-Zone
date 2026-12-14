@@ -246,6 +246,9 @@ body.taking-exam #app{width:min(720px,calc(100% - 32px));padding-bottom:100px}
 .exam-questions .q{margin-bottom:16px;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:0 5px 18px rgba(19,31,66,.04);outline:none}
 .question-number{display:inline-flex;align-items:center;min-height:28px;margin-bottom:7px;padding:3px 11px;border:1px solid color-mix(in srgb,var(--ok) 17%,var(--bd));border-radius:99px;background:var(--okb);color:var(--ok);font-size:.8rem;font-weight:700}
 .question-prompt{margin:0 0 14px;font-size:1.08rem;font-weight:700;line-height:1.5}
+.question-figure{display:block;max-width:min(100%,680px);max-height:520px;object-fit:contain;margin:0 0 16px;border:1px solid var(--bd);border-radius:12px;background:#fff}
+.question-figure-editor{display:block;max-width:min(100%,520px);max-height:360px;object-fit:contain;margin:10px 0;border:1px solid var(--bd);border-radius:10px;background:#fff}
+.figure-warning{color:var(--no);font-size:.88rem;margin:6px 0}
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .exam-questions .choice{min-height:54px;margin:0;padding:9px 13px;align-items:center;justify-content:flex-start;border-radius:14px;background:#fbfcfe;box-shadow:none;outline:none}
 .exam-questions .choice:hover{border-color:color-mix(in srgb,var(--pr) 38%,var(--bd));background:var(--pr2)}
@@ -361,6 +364,7 @@ var CFG={
 };
 var K={key:'gemini_key_v1',cache:'qp_cache_v1',shared:'qp_shared_v1',drafts:'qp_drafts_v1',adm:'qp_admin_v1',categories:'qp_categories_v1'};
 var REMOTE=!!String(CFG.FIREBASE_DB_URL).trim();
+var MAX_QUESTION_IMAGE_DATA_URL_CHARS=300000,MAX_QUIZ_IMAGE_DATA_URL_CHARS=1500000;
 
 /* ================= সাধারণ হেল্পার ================= */
 var mem={};
@@ -375,12 +379,18 @@ function fmt(s){s=Math.max(0,s);return bn(String(Math.floor(s/60)).padStart(2,'0
 
 /* ================= ডেটা স্তর (Firebase REST / localStorage) ================= */
 function toArr(v){return Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort(function(a,b){return a-b}).map(function(k){return v[k]}):[])}
+function normalizeQuestionImage(image){
+  return typeof image==='string'&&image.length<=MAX_QUESTION_IMAGE_DATA_URL_CHARS&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image)?image:''
+}
+function quizImageChars(questions){
+  return questions.reduce(function(total,q){return total+normalizeQuestionImage(q.image).length},0)
+}
 function normQuiz(x,id){
   if(!x||typeof x!=='object')return null;
   var qs=toArr(x.questions).map(function(r){
     if(!r)return null;
     var o=toArr(r.o).slice(0,4).map(function(s){return String(s==null?'':s)});while(o.length<4)o.push('');
-    var a=parseInt(r.a,10);return{q:String(r.q||''),o:o,a:a>=0&&a<4?a:0}
+    var a=parseInt(r.a,10);return{q:String(r.q||''),o:o,a:a>=0&&a<4?a:0,image:normalizeQuestionImage(r.image)}
   }).filter(function(r){return r&&r.q.trim()&&r.o.filter(function(s){return s.trim()}).length>=2});
   if(!qs.length)return null;
   return{id:String(id),title:String(x.title||'নামহীন কুইজ'),category:String(x.category||'অন্যান্য'),minutes:Math.max(1,parseInt(x.minutes,10)||10),questions:qs,ts:+x.ts||0,date:String(x.date||'')}
@@ -395,7 +405,12 @@ async function jf(url,opt){
 function dbUrl(id){return String(CFG.FIREBASE_DB_URL).trim().replace(/\/+$/,'')+'/'+CFG.DB_NODE+(id?'/'+encodeURIComponent(id):'')+'.json'}
 async function publish(d){
   var id=d.pubId||('q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
-  var body={title:d.title.trim(),category:d.category.trim(),minutes:d.minutes,questions:d.questions.map(function(r){return{q:r.q,o:r.o,a:r.a}}),ts:Date.now(),date:new Date().toLocaleDateString('bn-BD')};
+  var questions=d.questions.map(function(r){
+    var image=normalizeQuestionImage(r.image);
+    return{q:r.q,o:r.o,a:r.a,image:image||undefined}
+  });
+  if(quizImageChars(questions)>MAX_QUIZ_IMAGE_DATA_URL_CHARS)throw{code:'image_limit'};
+  var body={title:d.title.trim(),category:d.category.trim(),minutes:d.minutes,questions:questions,ts:Date.now(),date:new Date().toLocaleDateString('bn-BD')};
   if(REMOTE)await jf(dbUrl(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   else{var m=lsGet(K.shared,{});m[id]=body;lsSet(K.shared,m)}
   return id
@@ -405,6 +420,8 @@ async function unpublish(id){
   else{var m=lsGet(K.shared,{});delete m[id];lsSet(K.shared,m)}
 }
 function failMsg(e){
+  if(e&&e.code==='image_limit')return'এই কুইজের ছবিগুলো মোট ১.৫ MB-এর বেশি। কিছু ছবি ছোট করুন বা বাদ দিন, তারপর আবার চেষ্টা করুন।';
+  if(e&&e.code==='draft_storage')return'এই ডিভাইসে ড্রাফট ও ছবির জন্য পর্যাপ্ত জায়গা নেই। পুরোনো ড্রাফট মুছুন বা কুইজটি প্রকাশের আগে ছবির সংখ্যা/আকার কমান।';
   if(e&&(e.status===401||e.status===403))return'Firebase Rules-এ লেখার অনুমতি নেই। Firebase Console → Realtime Database → Rules দেখুন।';
   if(e&&e.name==='AbortError')return'সংযোগ টাইমআউট হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
   if(!navigator.onLine)return'ইন্টারনেট নেই। অনলাইনে এসে আবার চেষ্টা করুন।';
@@ -607,7 +624,7 @@ function start(z,back,count){
   render();window.scrollTo(0,0)
 }
 function qHTML(i){
-  var q=sess.z.questions[i],h='<div class="q"><div class="question-number">প্রশ্ন '+bn(i+1)+'</div><p class="question-prompt">'+esc(q.q)+'</p><div class="choice-grid">';
+  var q=sess.z.questions[i],image=normalizeQuestionImage(q.image),h='<div class="q"><div class="question-number">প্রশ্ন '+bn(i+1)+'</div><p class="question-prompt">'+esc(q.q)+'</p>'+(image?'<img class="question-figure" src="'+esc(image)+'" alt="প্রশ্নের চিত্র" loading="lazy">':'')+'<div class="choice-grid">';
   q.o.forEach(function(o,j){if(o.trim())h+='<button class="choice'+(sess.ans[i]===j?' sel':'')+'" data-i="'+i+'" data-j="'+j+'"><span class="k">'+L[j]+'</span><span>'+esc(o)+'</span></button>'});
   return h+'</div></div>'
 }
@@ -634,7 +651,7 @@ function result(){
   '<div class="stats"><div style="background:var(--pr2);color:var(--pr)">উত্তর করেছেন<br>'+bn(c+w)+'</div><div style="background:var(--okb);color:var(--ok)">✔ সঠিক হয়েছে<br>'+bn(c)+'</div><div style="background:var(--nob);color:var(--no)">✘ ভুল হয়েছে<br>'+bn(w)+'টি</div><div style="background:var(--nob);color:var(--no)">সঠিক উত্তর থেকে মার্ক কাটা হবে<br>'+bn(w)+'×০.৫='+bn(w*0.5)+'</div><div style="background:var(--pr2);color:var(--pr)">প্রশ্ন স্কিপ করেছেন<br>'+bn(s)+'</div></div><div class="mu">সময় লেগেছে: '+fmt(used)+'</div></div><h2>বিস্তারিত ফলাফল</h2>';
   z.questions.forEach(function(q,i){
     var a=sess.ans[i];
-    h+='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+' '+(a<0?'<span class="mu">— উত্তর দেননি</span>':a===q.a?'<span style="color:var(--ok)">✔ সঠিক</span>':'<span style="color:var(--no)">✘ ভুল</span>')+'</div><p style="font-weight:600">'+esc(q.q)+'</p>';
+    h+='<div class="q"><div class="qh">প্রশ্ন '+bn(i+1)+' '+(a<0?'<span class="mu">— উত্তর দেননি</span>':a===q.a?'<span style="color:var(--ok)">✔ সঠিক</span>':'<span style="color:var(--no)">✘ ভুল</span>')+'</div><p style="font-weight:600">'+esc(q.q)+'</p>'+(normalizeQuestionImage(q.image)?'<img class="question-figure" src="'+esc(normalizeQuestionImage(q.image))+'" alt="প্রশ্নের চিত্র" loading="lazy">':'');
     q.o.forEach(function(o,j){if(!o.trim())return;var cl=j===q.a?'ok':(j===a?'no':'');h+='<div class="choice '+cl+'"><b>'+L[j]+'.</b><span>'+esc(o)+(j===q.a?' ✔':'')+(j===a&&j!==q.a?' (আপনার উত্তর)':'')+'</span></div>'});
     h+='</div>'
   });
@@ -648,6 +665,88 @@ function result(){
 
 /* ================= অ্যাডমিন: Gemini ================= */
 function b64(b){return new Promise(function(r,j){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1])};f.onerror=function(){j(new Error('PDF-এর ডেটা পড়া যায়নি।'))};f.readAsDataURL(b)})}
+var pdfJsPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return Promise.resolve(window.pdfjsLib)}
+  if(!pdfJsPromise)pdfJsPromise=new Promise(function(resolve,reject){
+    var script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.onload=function(){if(!window.pdfjsLib){reject(new Error('PDF.js লোড হলেও লাইব্রেরি পাওয়া যায়নি।'));return}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib)};
+    script.onerror=function(){pdfJsPromise=null;reject(new Error('PDF থেকে চিত্র কাটার লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।'))};
+    document.head.appendChild(script)
+  });
+  return pdfJsPromise
+}
+function figureSpec(raw,pageCount){
+  if(!raw||typeof raw!=='object')return null;
+  var page=Number(raw.page),x=Number(raw.x),y=Number(raw.y),width=Number(raw.width),height=Number(raw.height);
+  if(![page,x,y,width,height].every(Number.isFinite)||Math.floor(page)!==page||page<1||page>pageCount)return null;
+  if(x<0||y<0||width<=0||height<=0||x+width>1000||y+height>1000)return null;
+  return{page:page,x:x,y:y,width:width,height:height}
+}
+function canvasJpeg(source,x,y,width,height){
+  var scale=Math.min(1,900/width,900/height),canvas=document.createElement('canvas'),data='';
+  for(var i=0;i<5;i++){
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    var ctx=canvas.getContext('2d');if(!ctx)throw new Error('ছবি প্রক্রিয়ার জন্য Canvas তৈরি করা যায়নি।');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(source,x,y,width,height,0,0,canvas.width,canvas.height);
+    data=canvas.toDataURL('image/jpeg',.84);
+    if(data.length<=MAX_QUESTION_IMAGE_DATA_URL_CHARS)return data;
+    scale*=.75
+  }
+  throw new Error('চিত্রটি সংরক্ষণের জন্য ছোট করা যায়নি।')
+}
+function imageFileToJpeg(file){
+  if(!file||['image/jpeg','image/png','image/webp'].indexOf(file.type)<0)return Promise.reject(new Error('JPG, PNG বা WebP ছবি নির্বাচন করুন।'));
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var source=document.createElement('canvas'),scale=Math.min(1,1000/img.naturalWidth,1000/img.naturalHeight);
+      source.width=Math.max(1,Math.round(img.naturalWidth*scale));source.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      var ctx=source.getContext('2d');if(!ctx){reject(new Error('ছবি প্রক্রিয়ার জন্য Canvas তৈরি করা যায়নি।'));return}
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,source.width,source.height);ctx.drawImage(img,0,0,source.width,source.height);
+      try{resolve(canvasJpeg(source,0,0,source.width,source.height))}catch(e){reject(e)}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('ছবিটি পড়া যায়নি। অন্য ছবি নির্বাচন করুন।'))};
+    img.src=url
+  })
+}
+function needsFigure(text){return/(চিত্র|ছবি|গ্রাফ|সারণি|নকশা)/.test(String(text||''))}
+async function attachPdfFigures(file,questions,specs){
+  if(!specs.some(function(s){return!!s})){
+    questions.forEach(function(q){q.figureMissing=needsFigure(q.q)});
+    return questions
+  }
+  var pdfjs;
+  try{pdfjs=await loadPdfJs()}catch(e){throw{code:'figure_extract',message:e.message}}
+  var pdf;
+  try{pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise}catch(e){throw{code:'figure_extract',message:'PDF-টি পড়া যায়নি। '+String(e&&e.message||'')}}
+  var pages={};
+  try{
+    for(var i=0;i<questions.length;i++){
+      var q=questions[i],raw=specs[i],spec=figureSpec(raw,pdf.numPages);
+      if(!spec){q.figureMissing=needsFigure(q.q)||!!raw;continue}
+      if(!pages[spec.page]){
+        var page=await pdf.getPage(spec.page),base=page.getViewport({scale:1}),scale=Math.min(2,1500/base.width),viewport=page.getViewport({scale:scale});
+        var canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+        var ctx=canvas.getContext('2d');if(!ctx)throw new Error('PDF পৃষ্ঠা আঁকার জন্য Canvas তৈরি করা যায়নি।');
+        await page.render({canvasContext:ctx,viewport:viewport,background:'rgb(255,255,255)'}).promise;
+        pages[spec.page]=canvas
+      }
+      var source=pages[spec.page],left=Math.round(spec.x/1000*source.width),top=Math.round(spec.y/1000*source.height);
+      var width=Math.max(1,Math.round(spec.width/1000*source.width)),height=Math.max(1,Math.round(spec.height/1000*source.height));
+      var pad=Math.max(3,Math.round(Math.min(width,height)*.015));
+      left=Math.max(0,left-pad);top=Math.max(0,top-pad);
+      width=Math.min(source.width-left,width+pad*2);height=Math.min(source.height-top,height+pad*2);
+      q.image=canvasJpeg(source,left,top,width,height);q.figureMissing=false
+    }
+  }catch(e){throw{code:'figure_extract',message:String(e&&e.message||e)}}
+  finally{if(pdf&&pdf.destroy)await pdf.destroy()}
+  if(quizImageChars(questions)>MAX_QUIZ_IMAGE_DATA_URL_CHARS)throw{code:'image_limit'};
+  return questions
+}
 async function geminiShim(){
   var key='';try{key=(localStorage.getItem(K.key)||'').trim()}catch(e){throw{code:'storage'}}
   if(!key)return null;
@@ -700,7 +799,7 @@ function normalizeBanglaText(s){
     .replace(/[।]\s+[।]/g,'।')
     .trim()
 }
-function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:normalizeBanglaText(x.q),o:o.map(normalizeBanglaText),a:Math.max(0,Math.min(3,+x.answer||0))}})}
+function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:normalizeBanglaText(x.q),o:o.map(normalizeBanglaText),a:Math.max(0,Math.min(3,+x.answer||0)),image:''}})}
 async function proofreadGeneratedQuiz(sample,r,documents){
   var q=normalizeBanglaText((r&&r.title||''));
   var draft=JSON.stringify({title:q,questions:(r&&r.questions||[]).map(function(x){return{q:normalizeBanglaText(x.q),options:(x.options||[]).map(normalizeBanglaText),answer:+x.answer||0}})});
@@ -710,7 +809,7 @@ async function proofreadGeneratedQuiz(sample,r,documents){
   if(corrected.questions.length!==((r&&r.questions)||[]).length)return r;
   return corrected
 }
-function autosave(){var a=lsGet(K.drafts,[]);draft.id=Date.now();draft.date=new Date().toLocaleDateString('bn-BD');a.unshift(JSON.parse(JSON.stringify(draft)));lsSet(K.drafts,a)}
+function autosave(){var a=lsGet(K.drafts,[]);draft.id=Date.now();draft.date=new Date().toLocaleDateString('bn-BD');a.unshift(JSON.parse(JSON.stringify(draft)));if(!lsSet(K.drafts,a))toast('ডিভাইসে ড্রাফট সেভ হয়নি—এখনই Publish করুন।')}
 
 /* ---------- অ্যাডমিন: নতুন কুইজ (PDF / লেখা / ম্যানুয়াল) ---------- */
 function home(){
@@ -739,6 +838,7 @@ function home(){
 }
 var steps=['PDF পড়া হচ্ছে...','প্রশ্ন ও তথ্য খোঁজা হচ্ছে...','সঠিক উত্তর যাচাই করা হচ্ছে...','ডিজিটাল কুইজ সাজানো হচ্ছে...'];
 function errMsg(e,txt){
+  if(e&&e.code==='figure_extract')return'PDF থেকে AI-চিহ্নিত চিত্র বের করা যায়নি। '+String(e.message||'')+' আবার PDF আপলোড করুন বা প্রশ্নের ছবিটি হাতে যোগ করুন।';
   if(e&&e.code==='na')return'Gemini API Key দেওয়া হয়নি। উপরের বক্সে Key বসিয়ে সেভ করুন।';
   if(e&&e.code==='storage')return'ব্রাউজার Key পড়তে পারছে না। Site data/local storage অনুমতি চালু করে পেজটি আবার খুলুন।';
   if(e&&e.code==='empty')return txt?'লেখা থেকে প্রশ্ন বানানো যায়নি।':'PDF থেকে কোনো প্রশ্ন তৈরি করা যায়নি।';
@@ -764,12 +864,14 @@ async function processPdf(file){
   var iv=setInterval(function(){si=(si+1)%steps.length;var e=$('#st');if(e)e.textContent=steps[si]},2200);
   try{
     var sample=await geminiShim();if(!sample)throw{code:'na'};
-    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে—১০ নম্বর আগে, ১১ নম্বর পরে; শিরোনাম, পৃষ্ঠা বা তালিকার উল্লিখিত সিরিয়াল অনুযায়ী সম্পূর্ণ ক্রমানুসারে রাখবে। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক।';
+    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে—১০ নম্বর আগে, ১১ নম্বর পরে; শিরোনাম, পৃষ্ঠা বা তালিকার উল্লিখিত সিরিয়াল অনুযায়ী সম্পূর্ণ ক্রমানুসারে রাখবে। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। কোনো প্রশ্নের উত্তর দিতে PDF-এর চিত্র, গ্রাফ, সারণি বা নকশা দরকার হলে figure-এ সেই প্রশ্নের চিত্রের পৃষ্ঠা নম্বর (১ থেকে শুরু) এবং সঠিক crop box দাও। Crop box-এ x, y, width, height পূর্ণ পৃষ্ঠার প্রস্থ/উচ্চতার ০-১০০০ অনুপাতে; (x,y) হলো বাম-উপরের কোণ। চিত্র ও প্রশ্নের প্রয়োজনীয় লেবেলসহ সামান্য ফাঁকা মার্জিন রাখো, পাশের প্রশ্ন/অপশন যেন না আসে। চিত্র না লাগলে figure হবে null। PDF-এ যে চিত্র আছে সেটিরই অবস্থান দাও, নতুন ছবি আঁকবে না। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0,"figure":{"page":1,"x":100,"y":200,"width":400,"height":300}}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক; figure-এর জায়গায় null-ও হতে পারে।';
     var r=await sample.json(prompt,{documents:[file]});
+    var figureSpecs=(r.questions||[]).map(function(x){return x&&x.figure||null});
     try{
       r=await proofreadGeneratedQuiz(sample,r,[file])
     }catch(e){}
     var qs=mapQs(r);if(!qs.length)throw{code:'empty'};
+    await attachPdfFigures(file,qs,figureSpecs);
     draft={title:normalizeBanglaText(r.title||'নতুন কুইজ'),category:'',minutes:Math.max(5,Math.ceil(qs.length*0.75)),questions:qs,img:''}
   }catch(e){
     clearInterval(iv);
@@ -810,7 +912,9 @@ function saveDraft(qs){
   var a=lsGet(K.drafts,[]).filter(function(x){return x.id!==draft.id});
   var id=draft.id||Date.now();
   a.unshift({id:id,pubId:draft.pubId||'',title:draft.title.trim()||'নামহীন কুইজ',category:draft.category||'',minutes:draft.minutes,img:draft.img||'',questions:qs,date:new Date().toLocaleDateString('bn-BD')});
-  lsSet(K.drafts,a);return id
+  if(quizImageChars(qs)>MAX_QUIZ_IMAGE_DATA_URL_CHARS)throw{code:'image_limit'};
+  if(!lsSet(K.drafts,a))throw{code:'draft_storage'};
+  return id
 }
 function editor(){
   var cats=categoryNames();
@@ -819,7 +923,11 @@ function editor(){
   '<div style="flex:2"><label class="l" for="ca">ক্যাটাগরি</label><input type="text" id="ca" list="cl" value="'+esc(draft.category)+'" placeholder="যেমন: বাংলা ব্যাকরণ"><datalist id="cl">'+cats.map(function(c){return'<option value="'+esc(c)+'">'}).join('')+'</datalist></div>'+
   '<div style="flex:1"><label class="l" for="mi">সময় (মিনিট)</label><input type="number" id="mi" min="1" value="'+draft.minutes+'"></div></div></div>';
   draft.questions.forEach(function(q,i){
-    h+='<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>';
+    var image=normalizeQuestionImage(q.image);
+    h+='<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>'+
+      (image?'<img class="question-figure-editor" src="'+esc(image)+'" alt="প্রশ্নের চিত্র">':'')+
+      (!image&&(q.figureMissing||needsFigure(q.q))?'<p class="figure-warning">⚠️ AI চিত্রটি শনাক্ত করতে পারেনি। PDF থেকে চিত্রটি crop করে JPG/PNG/WebP হিসেবে যোগ করুন।</p>':'')+
+      '<div class="row" style="margin-top:8px"><label class="btn"><span>'+(image?'🖼️ চিত্র বদলান':'🖼️ চিত্র যোগ করুন')+'</span><input class="figure-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>'+(image?'<button type="button" class="figure-remove">চিত্র সরান</button>':'')+'</div>';
     q.o.forEach(function(o,j){h+='<div class="opt"><span class="k">'+L[j]+'</span><input type="text" class="ot" data-j="'+j+'" value="'+esc(o)+'" placeholder="অপশন '+L[j]+'"><label class="mu" style="white-space:nowrap"><input type="radio" name="a'+i+'" class="ra" data-j="'+j+'"'+(q.a===j?' checked':'')+'> সঠিক</label></div>'});
     h+='</div>'
   });
@@ -832,11 +940,18 @@ function editor(){
     el.querySelector('.qt').oninput=function(e){q.q=e.target.value};
     el.querySelectorAll('.ot').forEach(function(x){x.oninput=function(e){q.o[+x.dataset.j]=e.target.value}});
     el.querySelectorAll('.ra').forEach(function(x){x.onchange=function(){q.a=+x.dataset.j}});
+    el.querySelector('.figure-file').onchange=async function(e){
+      var file=e.target.files&&e.target.files[0];if(!file)return;
+      try{q.image=await imageFileToJpeg(file);q.figureMissing=false;editor()}
+      catch(err){alert(String(err&&err.message||'ছবিটি যোগ করা যায়নি।'))}
+    };
+    var removeFigure=el.querySelector('.figure-remove');
+    if(removeFigure)removeFigure.onclick=function(){q.image='';q.figureMissing=false;editor()};
     el.querySelector('.del').onclick=function(){if(draft.questions.length>1){draft.questions.splice(i,1);editor()}}
   });
   $('#addq').onclick=function(){draft.questions.push(blankQ());editor();window.scrollTo(0,document.body.scrollHeight)};
   $('#cancel').onclick=function(){draft=null;render()};
-  $('#sd').onclick=function(){var qs=cleanQs();if(!qs)return;draft.id=saveDraft(qs);toast('ড্রাফট সেভ হয়েছে ✅')};
+  $('#sd').onclick=function(){var qs=cleanQs();if(!qs)return;try{draft.id=saveDraft(qs);toast('ড্রাফট সেভ হয়েছে ✅')}catch(e){alert(failMsg(e))}};
   $('#pb').onclick=async function(){
     var qs=cleanQs();if(!qs)return;
     if(!draft.title.trim())return alert('টপিকের নাম (Topic Title) দিন।');
