@@ -390,7 +390,7 @@ function normQuiz(x,id){
   var qs=toArr(x.questions).map(function(r){
     if(!r)return null;
     var o=toArr(r.o).slice(0,4).map(function(s){return String(s==null?'':s)});while(o.length<4)o.push('');
-    var a=parseInt(r.a,10);return{q:String(r.q||''),o:o,a:a>=0&&a<4?a:0,image:normalizeQuestionImage(r.image)}
+    var a=parseInt(r.a,10);return{q:String(r.q||''),o:o,a:a>=0&&a<4?a:0,sourceNumber:normalizeSourceNumber(r.sourceNumber),image:normalizeQuestionImage(r.image)}
   }).filter(function(r){return r&&r.q.trim()&&r.o.filter(function(s){return s.trim()}).length>=2});
   if(!qs.length)return null;
   return{id:String(id),title:String(x.title||'নামহীন কুইজ'),category:String(x.category||'অন্যান্য'),minutes:Math.max(1,parseInt(x.minutes,10)||10),questions:qs,ts:+x.ts||0,date:String(x.date||'')}
@@ -407,7 +407,7 @@ async function publish(d){
   var id=d.pubId||('q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
   var questions=d.questions.map(function(r){
     var image=normalizeQuestionImage(r.image);
-    return{q:r.q,o:r.o,a:r.a,image:image||undefined}
+    return{q:r.q,o:r.o,a:r.a,sourceNumber:r.sourceNumber||undefined,image:image||undefined}
   });
   if(quizImageChars(questions)>MAX_QUIZ_IMAGE_DATA_URL_CHARS)throw{code:'image_limit'};
   var body={title:d.title.trim(),category:d.category.trim(),minutes:d.minutes,questions:questions,ts:Date.now(),date:new Date().toLocaleDateString('bn-BD')};
@@ -791,6 +791,7 @@ async function geminiShim(){
   }}
 }
 function blankQ(){return{q:'',o:['','','',''],a:0}}
+function normalizeSourceNumber(value){return String(value==null?'':value).trim().slice(0,40)}
 function normalizeBanglaText(s){
   return String(s==null?'':s)
     .normalize('NFC')
@@ -799,14 +800,15 @@ function normalizeBanglaText(s){
     .replace(/[।]\s+[।]/g,'।')
     .trim()
 }
-function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:normalizeBanglaText(x.q),o:o.map(normalizeBanglaText),a:Math.max(0,Math.min(3,+x.answer||0)),image:''}})}
+function mapQs(r){return(r.questions||[]).map(function(x){var o=(x.options||[]).slice(0,4);while(o.length<4)o.push('');return{q:normalizeBanglaText(x.q),o:o.map(normalizeBanglaText),a:Math.max(0,Math.min(3,+x.answer||0)),sourceNumber:normalizeSourceNumber(x.sourceNumber),image:''}})}
 async function proofreadGeneratedQuiz(sample,r,documents){
   var q=normalizeBanglaText((r&&r.title||''));
-  var draft=JSON.stringify({title:q,questions:(r&&r.questions||[]).map(function(x){return{q:normalizeBanglaText(x.q),options:(x.options||[]).map(normalizeBanglaText),answer:+x.answer||0}})});
-  var prompt='তুমি একজন Bangla proofreading এবং বর্ণোচ্চারণ বিশেষজ্ঞ। সংযুক্ত PDF-এর মূল লেখা এবং নিচের draft JSON দুইটি তুলনা করো। প্রশ্ন ও অপশন থেকে ভুল বানান, ভুল যুক্তবর্ণ, অচেনা অক্ষর, ভাঙা শব্দ, OCR/encoding ত্রুটি এবং অনাবশ্যক শব্দ বাদ দিয়ে শুদ্ধ বাংলায় সংশোধন করো। অর্থ পরিবর্তন কোরো না, কোনো প্রশ্ন মুছবে না বা নতুন প্রশ্ন যোগ করবে না, প্রশ্নের PDF ক্রম ও মোট সংখ্যা ঠিক রাখবে। options-এর সঠিক উত্তর একই থাকবে এবং answer index একেবারে অপরিবর্তিত রাখবে। options-এর ক্রমও বদলাবে না। শুধুমাত্র এই JSON format দাও; অন্য কোনো prose দিও না:\n'+draft.slice(0,60000);
+  var draft=JSON.stringify({title:q,questions:(r&&r.questions||[]).map(function(x){return{q:normalizeBanglaText(x.q),options:(x.options||[]).map(normalizeBanglaText),answer:+x.answer||0,sourceNumber:normalizeSourceNumber(x.sourceNumber)}})});
+  var prompt='তুমি একজন Bangla proofreading এবং বর্ণোচ্চারণ বিশেষজ্ঞ। সংযুক্ত PDF-এর মূল লেখা এবং নিচের draft JSON দুইটি তুলনা করো। প্রশ্ন ও অপশন থেকে ভুল বানান, ভুল যুক্তবর্ণ, অচেনা অক্ষর, ভাঙা শব্দ, OCR/encoding ত্রুটি এবং অনাবশ্যক শব্দ বাদ দিয়ে শুদ্ধ বাংলায় সংশোধন করো। অর্থ পরিবর্তন কোরো না, কোনো প্রশ্ন মুছবে না বা নতুন প্রশ্ন যোগ করবে না, প্রশ্নের PDF ক্রম ও মোট সংখ্যা ঠিক রাখবে। প্রতিটি প্রশ্নের sourceNumber PDF-এ ছাপা মূল সিরিয়াল; এটি হুবহু অপরিবর্তিত রাখবে এবং একই প্রশ্নের সঙ্গে যুক্ত রাখবে। options-এর সঠিক উত্তর একই থাকবে এবং answer index একেবারে অপরিবর্তিত রাখবে। options-এর ক্রমও বদলাবে না। শুধুমাত্র এই JSON format দাও; অন্য কোনো prose দিও না:\n'+draft.slice(0,60000);
   var corrected=await sample.json(prompt,{documents:documents||[]});
   if(!corrected||!Array.isArray(corrected.questions)||!corrected.questions.length)return r;
   if(corrected.questions.length!==((r&&r.questions)||[]).length)return r;
+  corrected.questions.forEach(function(x,i){x.sourceNumber=normalizeSourceNumber(r.questions[i]&&r.questions[i].sourceNumber)});
   return corrected
 }
 function autosave(){var a=lsGet(K.drafts,[]);draft.id=Date.now();draft.date=new Date().toLocaleDateString('bn-BD');a.unshift(JSON.parse(JSON.stringify(draft)));if(!lsSet(K.drafts,a))toast('ডিভাইসে ড্রাফট সেভ হয়নি—এখনই Publish করুন।')}
@@ -864,7 +866,7 @@ async function processPdf(file){
   var iv=setInterval(function(){si=(si+1)%steps.length;var e=$('#st');if(e)e.textContent=steps[si]},2200);
   try{
     var sample=await geminiShim();if(!sample)throw{code:'na'};
-    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে—১০ নম্বর আগে, ১১ নম্বর পরে; শিরোনাম, পৃষ্ঠা বা তালিকার উল্লিখিত সিরিয়াল অনুযায়ী সম্পূর্ণ ক্রমানুসারে রাখবে। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। কোনো প্রশ্নের উত্তর দিতে PDF-এর চিত্র, গ্রাফ, সারণি বা নকশা দরকার হলে figure-এ সেই প্রশ্নের চিত্রের পৃষ্ঠা নম্বর (১ থেকে শুরু) এবং সঠিক crop box দাও। Crop box-এ x, y, width, height পূর্ণ পৃষ্ঠার প্রস্থ/উচ্চতার ০-১০০০ অনুপাতে; (x,y) হলো বাম-উপরের কোণ। চিত্র ও প্রশ্নের প্রয়োজনীয় লেবেলসহ সামান্য ফাঁকা মার্জিন রাখো, পাশের প্রশ্ন/অপশন যেন না আসে। চিত্র না লাগলে figure হবে null। PDF-এ যে চিত্র আছে সেটিরই অবস্থান দাও, নতুন ছবি আঁকবে না। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","options":["১","২","৩","৪"],"answer":0,"figure":{"page":1,"x":100,"y":200,"width":400,"height":300}}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক; figure-এর জায়গায় null-ও হতে পারে।';
+    var prompt='তুমি একজন অভিজ্ঞ শিক্ষক। সংযুক্ত PDF-এর প্রতিটি পৃষ্ঠা মনোযোগ দিয়ে পড়ে PDF-এ থাকা প্রতিটি পৃথক প্রশ্ন তৈরি করো। PDF-এ যদি MCQ প্রশ্ন থাকে, প্রতিটি প্রশ্ন হুবহু নাও। যদি শব্দের শুদ্ধ-অশুদ্ধ বানানের তালিকা বা টেবিল থাকে, প্রতিটি সারি/শব্দজোড়া থেকে আলাদা একটি MCQ তৈরি করো—কোনো সারি বাদ দেবে না, একাধিক সারি এক প্রশ্নে মেলাবে না, এবং প্রশ্নের সংখ্যায় কোনো সীমা দেবে না। অন্য তালিকা, টেবিল বা অনুচ্ছেদ থাকলে প্রতিটি স্বতন্ত্র পরীক্ষাযোগ্য তথ্য থেকে প্রশ্ন তৈরি করো। PDF-এ যতগুলো প্রশ্ন বা স্বতন্ত্র তালিকা-এন্ট্রি আছে, আউটপুটে ঠিক ততগুলো প্রশ্ন থাকবে। প্রশ্নগুলো PDF-এ যে ক্রমে আছে একই ক্রমে output করবে। প্রতিটি প্রশ্নের sourceNumber হবে PDF-এ সেই প্রশ্নের পাশে ছাপা মূল সিরিয়াল নম্বর; PDF-এ যেভাবে আছে ঠিক সেভাবেই লিখবে, নিজের থেকে নম্বর বানাবে না বা অন্য প্রশ্নের নম্বর দেবে না। সিরিয়াল নম্বর স্পষ্ট না থাকলে বা তালিকা এন্ট্রির কোনো নম্বর না থাকলে sourceNumber হবে খালি string। প্রশ্নের ক্রম ও sourceNumber এক জিনিস নয়—PDF-এর পড়ার ক্রম ঠিক রাখবে, নম্বর দিয়ে প্রশ্ন পুনর্বিন্যাস করবে না। কোনো প্রশ্ন জায়গা পরিবর্তন করবে না বা শেষে একই রকম প্রশ্ন পুনরাবৃত্তি করবে না। সঠিক উত্তর উল্লেখ না থাকলে PDF-এর তথ্য ও নির্ভরযোগ্য জ্ঞান থেকে নির্ধারণ করো। প্রতিটি প্রশ্নে ৪টি অপশন থাকবে: ৩টি বিশ্বাসযোগ্য ভুল অপশন ও ১টি সঠিক উত্তর। সঠিক উত্তরের অবস্থান এলোমেলো রাখো। কোনো প্রশ্নের উত্তর দিতে PDF-এর চিত্র, গ্রাফ, সারণি বা নকশা দরকার হলে figure-এ সেই প্রশ্নের চিত্রের পৃষ্ঠা নম্বর (১ থেকে শুরু) এবং সঠিক crop box দাও। Crop box-এ x, y, width, height পূর্ণ পৃষ্ঠার প্রস্থ/উচ্চতার ০-১০০০ অনুপাতে; (x,y) হলো বাম-উপরের কোণ। চিত্র ও প্রশ্নের প্রয়োজনীয় লেবেলসহ সামান্য ফাঁকা মার্জিন রাখো, পাশের প্রশ্ন/অপশন যেন না আসে। চিত্র না লাগলে figure হবে null। PDF-এ যে চিত্র আছে সেটিরই অবস্থান দাও, নতুন ছবি আঁকবে না। PDF-এর ভাষাতেই প্রশ্ন ও অপশন দাও; ক/খ/গ/ঘ বা A/B/C/D লেবেল দিও না। শুধু এই JSON দাও, অন্য কিছু নয়: {"title":"ছোট শিরোনাম","questions":[{"q":"প্রশ্ন","sourceNumber":"১২","options":["১","২","৩","৪"],"answer":0,"figure":{"page":1,"x":100,"y":200,"width":400,"height":300}}]} — answer হলো ০ থেকে ৩ পর্যন্ত সূচক; figure-এর জায়গায় null-ও হতে পারে।';
     var r=await sample.json(prompt,{documents:[file]});
     var figureSpecs=(r.questions||[]).map(function(x){return x&&x.figure||null});
     try{
@@ -924,7 +926,7 @@ function editor(){
   '<div style="flex:1"><label class="l" for="mi">সময় (মিনিট)</label><input type="number" id="mi" min="1" value="'+draft.minutes+'"></div></div></div>';
   draft.questions.forEach(function(q,i){
     var image=normalizeQuestionImage(q.image);
-    h+='<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>'+
+    h+=    '<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><label class="mu" style="display:block;margin:8px 0">PDF-এর সিরিয়াল নম্বর (ভুল হলে ঠিক করুন)<input type="text" class="source-number" maxlength="40" value="'+esc(q.sourceNumber||'')+'" placeholder="PDF-এ থাকা নম্বর, যেমন ১২"></label><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>'+
       (image?'<img class="question-figure-editor" src="'+esc(image)+'" alt="প্রশ্নের চিত্র">':'')+
       (!image&&(q.figureMissing||needsFigure(q.q))?'<p class="figure-warning">⚠️ AI চিত্রটি শনাক্ত করতে পারেনি। PDF থেকে চিত্রটি crop করে JPG/PNG/WebP হিসেবে যোগ করুন।</p>':'')+
       '<div class="row" style="margin-top:8px"><label class="btn"><span>'+(image?'🖼️ চিত্র বদলান':'🖼️ চিত্র যোগ করুন')+'</span><input class="figure-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>'+(image?'<button type="button" class="figure-remove">চিত্র সরান</button>':'')+'</div>';
@@ -937,6 +939,7 @@ function editor(){
   $('#mi').oninput=function(e){draft.minutes=Math.max(1,+e.target.value||1)};
   app.querySelectorAll('.q').forEach(function(el){
     var i=+el.dataset.i,q=draft.questions[i];
+    el.querySelector('.source-number').oninput=function(e){q.sourceNumber=normalizeSourceNumber(e.target.value)};
     el.querySelector('.qt').oninput=function(e){q.q=e.target.value};
     el.querySelectorAll('.ot').forEach(function(x){x.oninput=function(e){q.o[+x.dataset.j]=e.target.value}});
     el.querySelectorAll('.ra').forEach(function(x){x.onchange=function(){q.a=+x.dataset.j}});
