@@ -38,6 +38,8 @@ label.l{font-size:.85rem;color:var(--mu);display:block;margin:6px 0 2px}
 .k{width:26px;height:26px;border-radius:50%;background:var(--pr2);color:var(--pr);display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none}
 .q{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--card)}
 .qh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--pr)}
+.insert-question-row{display:flex;justify-content:center;margin:-4px 0 12px}
+.insert-question-row button{padding:5px 12px;font-size:.88rem;color:var(--pr);border-style:dashed}
 .choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin:7px 0;font-weight:500;padding:11px 14px}
 .choice.sel{border-color:var(--pr);background:var(--pr2)}
 .choice.ok{border-color:var(--ok);background:var(--okb)}.choice.no{border-color:var(--no);background:var(--nob)}
@@ -926,6 +928,7 @@ function editor(){
   '<div class="row"><div style="flex:3"><label class="l" for="ti">টপিকের নাম (Topic Title)</label><input type="text" id="ti" value="'+esc(draft.title)+'" placeholder="যেমন: শুদ্ধ বানান"></div>'+
   '<div style="flex:2"><label class="l" for="ca">ক্যাটাগরি</label><input type="text" id="ca" list="cl" value="'+esc(draft.category)+'" placeholder="যেমন: বাংলা ব্যাকরণ"><datalist id="cl">'+cats.map(function(c){return'<option value="'+esc(c)+'">'}).join('')+'</datalist></div>'+
   '<div style="flex:1"><label class="l" for="mi">সময় (মিনিট)</label><input type="number" id="mi" min="1" value="'+draft.minutes+'"></div></div></div>';
+  h+='<div class="insert-question-row"><button type="button" class="insert-q" data-index="0">➕ প্রথমে প্রশ্ন যোগ করুন</button></div>';
   draft.questions.forEach(function(q,i){
     var image=normalizeQuestionImage(q.image);
     h+=    '<div class="q" data-i="'+i+'"><div class="qh"><span>প্রশ্ন '+bn(i+1)+'</span><button class="d del" aria-label="প্রশ্ন মুছুন">🗑️</button></div><label class="mu" style="display:block;margin:8px 0">PDF-এর সিরিয়াল নম্বর (ভুল হলে ঠিক করুন)<input type="text" class="source-number" maxlength="40" value="'+esc(q.sourceNumber||'')+'" placeholder="PDF-এ থাকা নম্বর, যেমন ১২"></label><textarea class="qt" placeholder="প্রশ্ন লিখুন">'+esc(q.q)+'</textarea>'+
@@ -933,9 +936,9 @@ function editor(){
       (!image&&(q.figureMissing||needsFigure(q.q))?'<p class="figure-warning">⚠️ AI চিত্রটি শনাক্ত করতে পারেনি। PDF থেকে চিত্রটি crop করে JPG/PNG/WebP হিসেবে যোগ করুন।</p>':'')+
       '<div class="row" style="margin-top:8px"><label class="btn"><span>'+(image?'🖼️ চিত্র বদলান':'🖼️ চিত্র যোগ করুন')+'</span><input class="figure-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>'+(image?'<button type="button" class="figure-remove">চিত্র সরান</button>':'')+'</div>';
     q.o.forEach(function(o,j){h+='<div class="opt"><span class="k">'+L[j]+'</span><input type="text" class="ot" data-j="'+j+'" value="'+esc(o)+'" placeholder="অপশন '+L[j]+'"><label class="mu" style="white-space:nowrap"><input type="radio" name="a'+i+'" class="ra" data-j="'+j+'"'+(q.a===j?' checked':'')+'> সঠিক</label></div>'});
-    h+='</div>'
+    h+='</div><div class="insert-question-row"><button type="button" class="insert-q" data-index="'+(i+1)+'">➕ এখানে প্রশ্ন যোগ করুন</button></div>'
   });
-  h+='<div class="row"><button id="addq">➕ প্রশ্ন যোগ করুন</button><button id="cancel">বাতিল</button><button id="sd">💾 ড্রাফট সেভ</button></div><div class="row" style="margin-top:10px"><button class="p" id="pb">🚀 '+(draft.pubId?'Update Published Quiz':'Publish to Student Menu')+'</button></div>';
+  h+='<div class="row"><button id="addq">➕ শেষে প্রশ্ন যোগ করুন</button><button id="cancel">বাতিল</button><button id="sd">💾 ড্রাফট সেভ</button></div><div class="row" style="margin-top:10px"><button class="p" id="pb">🚀 '+(draft.pubId?'Update Published Quiz':'Publish to Student Menu')+'</button></div>';
   app.innerHTML=h;
   $('#ti').oninput=function(e){draft.title=e.target.value};$('#ca').oninput=function(e){draft.category=e.target.value};
   $('#mi').oninput=function(e){draft.minutes=Math.max(1,+e.target.value||1)};
@@ -954,7 +957,16 @@ function editor(){
     if(removeFigure)removeFigure.onclick=function(){q.image='';q.figureMissing=false;editor()};
     el.querySelector('.del').onclick=function(){if(draft.questions.length>1){draft.questions.splice(i,1);editor()}}
   });
-  $('#addq').onclick=function(){draft.questions.push(blankQ());editor();window.scrollTo(0,document.body.scrollHeight)};
+  function insertQuestionAt(index){
+    draft.questions.splice(index,0,blankQ());
+    editor();
+    var inserted=app.querySelector('.q[data-i="'+index+'"] .qt');
+    if(inserted){inserted.focus();inserted.scrollIntoView({block:'center'})}
+  }
+  app.querySelectorAll('.insert-q').forEach(function(button){
+    button.onclick=function(){insertQuestionAt(+button.dataset.index)}
+  });
+  $('#addq').onclick=function(){insertQuestionAt(draft.questions.length)};
   $('#cancel').onclick=function(){draft=null;render()};
   $('#sd').onclick=function(){var qs=cleanQs();if(!qs)return;try{draft.id=saveDraft(qs);toast('ড্রাফট সেভ হয়েছে ✅')}catch(e){alert(failMsg(e))}};
   $('#pb').onclick=async function(){
